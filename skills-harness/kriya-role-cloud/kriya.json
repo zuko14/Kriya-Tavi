@@ -2,7 +2,7 @@
   "id": "kriya-role-cloud",
   "name": "Cloud engineer",
   "description": "Role cartridge for infrastructure steps: infrastructure as code, private data tiers, least-privilege identities, encryption, a spend ceiling and a stated blast radius.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",

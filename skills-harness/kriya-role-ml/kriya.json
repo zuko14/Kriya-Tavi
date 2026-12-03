@@ -2,7 +2,7 @@
   "id": "kriya-role-ml",
   "name": "ML and AI engineer",
   "description": "Role cartridge for machine-learning and AI steps: a recorded baseline, leakage-free splits, versioned data and prompts, fixed seeds, budgets, and schema-validated model output.",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",
@@ -30,7 +30,7 @@
   },
   "verification": "Pass or fail comes only from the project's confirmed check and the Kriya gates this cartridge names, from exit codes; the cartridge adds no tool, approval or setting.",
   "limits": {
-    "maxChars": 4000
+    "maxChars": 4500
   },
   "evals": [
     {

@@ -3,7 +3,7 @@
   "role": "cloud",
   "owns": [],
   "reads": [],
-  "gates": ["G-IAC"],
+  "gates": ["G-IAC", "G-DETECT"],
   "detectors": [
     {
       "id": "CL-IAM-STAR",
@@ -17,10 +17,21 @@
   "judgement": [
     {
       "id": "blast-radius",
-      "ask": "Does the plan state what breaks when each component fails?",
+      "ask": "Does the plan state what breaks when each component fails, and how it recovers?",
       "severity": "major"
+    },
+    {
+      "id": "least-privilege",
+      "ask": "Does every identity get only the actions and resources it uses, with no wildcard?",
+      "severity": "major"
+    },
+    {
+      "id": "spend-ceiling",
+      "ask": "Do autoscaling maximums and a budget alert bound what a bug or attack can spend?",
+      "severity": "minor"
     }
   ],
+  "escalateAfter": 1,
   "maxPromptChars": 4000,
   "globs": ["**/*.tf", "**/*.tfvars", "**/Pulumi.*", "**/cdk/**"]
 }

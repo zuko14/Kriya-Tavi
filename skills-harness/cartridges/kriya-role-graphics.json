@@ -38,12 +38,18 @@
       "severity": "major"
     },
     {
+      "id": "budget-held",
+      "ask": "Are DPR, draw calls and texture sizes capped by tier, with everything disposed on unmount?",
+      "severity": "major"
+    },
+    {
       "id": "not-an-example",
       "ask": "Is the loading moment designed, and does nothing look like an unmodified example scene?",
       "severity": "minor"
     }
   ],
-  "maxPromptChars": 4000,
+  "escalateAfter": 1,
+  "maxPromptChars": 4500,
   "globs": [
     "**/*.glsl",
     "**/*.frag",

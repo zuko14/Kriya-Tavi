@@ -2,7 +2,7 @@
   "id": "kriya-role-frontend",
   "name": "Frontend engineer",
   "description": "Role cartridge for frontend steps: every screen as a state machine with five states, design tokens only, keyboard access, no layout shift, rendered and checked at phone and desktop widths.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",

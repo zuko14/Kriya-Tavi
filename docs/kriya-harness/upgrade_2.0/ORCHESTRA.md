@@ -153,8 +153,15 @@ Builder prompt order, fixed:
 [2] confirmed project rules (v2)              — stable within a session
 [3] contract slices for this step             — stable within the step
 [4] the plan and this step                    — stable within the step
+    + the head's blueprint for the step (approach, symbols, edge cases, how to prove it; ≤ 1,600 characters)
 [5] attempt-specific: previous failure class + excerpt, advisor note, critic defects
+    + the prior-attempts ledger: each earlier attempt's level, class, signature, failed gates,
+      rollback or set-aside, and advice snippets (≤ 1,400 characters; orchestra only)
 ```
+
+(2026-12-03.) The worst case of [1]–[5] together (a 6,000-character cartridge, a full contract
+slice, a full blueprint and ledger, the largest plan) is about 11,200 tokens, a third of a 32,768-token
+local worker's window (WT-ORC-19).
 
 Nothing variable (time, attempt number, ids) appears before [5]. Providers
 that cache prompt prefixes can reuse [1]–[4] across attempts and across

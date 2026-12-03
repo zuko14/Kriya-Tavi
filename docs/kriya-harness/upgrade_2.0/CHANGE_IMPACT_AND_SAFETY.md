@@ -87,11 +87,85 @@ egress guard. Client: `src/modes.js` `MODES`, approvals, sandbox rows in
 | `tests/fake-kriya.js` | W2 | `/models` returns `orchestra` when a test passes `script.orchestra` | Every existing test's fake behaviour unchanged | The full client suite |
 | `src/launch.js` | W2 | `planTiers` reads `orchestra`; `launchEnv` gains an optional ninth argument and never takes the levels from the shell; `runDsh` starts on the head with `--orchestra` and the advert | Without the advert or the switch, env and start tier as before | WT-ORC-04; existing launch tests |
 
-**New client files:** `src/orchestra.js`, `src/contracts.js`,
+**Crew (owner, 2026-12-02; `../crew/CREW.md`):**
+
+| File | Allowed change | Must stay true | Regression test |
+| --- | --- | --- | --- |
+| `src/local-skills.js`, `src/launch.js` (skills) | `relinkMovedSkills()`: a link in `~/.kriya/skills` into a plugin cache version that was deleted is re-pointed to the newest version holding the same skill; run on the Skills page and before each agent run (best effort); DSH's duplicate symlink warning for a broken link is dropped | Folders the person owns, working links and really-gone sources untouched | `tests/local-skills.test.js` (plugin update) |
+| `src/cartridges.js` | `bundledCartridges()` and the shipped-copy fallback in `cartridgeSource`; `selectCartridge`'s optional `{ prefer }` after globs, before BM25 | A served list wins; without `prefer` selection is identical | WT-SK-04, WT-SK-05, CR-01, CR-03 |
+| `src/modes.js` | `SWITCHES` gains `crew` (default **true**, owner decision) | Other switches, defaults and `MODES` unchanged | CR-08; existing modes tests |
+| `src/launch.js` (crew) | With `KRIYA_CREW=on`, `applyWorkforce(env, true, ["cartridges"])` | The person's `--no-cartridges` wins; nothing else turned on | CR-08; standalone tests |
+| `src/loop.js` | `runStep` passes `cwd` as a second argument to `cartridgeFor` | Prompts and bounds unchanged | full loop suite |
+| `plugins/loop/index.js` | `lead(cwd)` passes the pinned role as `prefer` at the three `selectCartridge` calls, only with `KRIYA_CREW=on` | Off → identical | CR-03 |
+| `src/daemon.js` (`flowEnv`) | A run pinned to a profile gets `KRIYA_CREW=off` | Profile switches otherwise unchanged | FL-02 |
+| `src/profiles.js`, `bundle/cordis.patch.yml`, `expected/*.dump.yml` | One `kriya-crew` row behind `KRIYA_CREW`, Web UI only | Existing rows unchanged | CR-08; profile dumps |
+| `package.json` | `files` gains `cartridges/` | — | CR-01 |
+| Kriya `skills-harness/kriya-role-ml/*` | Body with the eight-stage playbook, version 1.1.0 | Within `maxChars`; only `SKILL.md` and `kriya.json` in the folder | `tests/harness/workforce/cartridges.test.ts` |
+
+**Standalone, MCP and web search (owner, 2026-12-02; `../MCP_SERVERS.md`):**
+
+| File | Allowed change | Must stay true | Regression test |
+| --- | --- | --- | --- |
+| `plugins/kriya-tools/index.js` (`kriyaSkills`) | Signed out, or Kriya down before any list: the Kriya skills shipped in `kriya-skills/index.json` (sha256 per body; Editing Studio ones only with `KRIYA_EDIT=on`), read from the package | A served list wins; an unreachable Kriya after a list keeps that list, marked incomplete; nothing shipped → as before | kriya-tools tests; skills-page; skill-switches |
+| `src/local-skills.js`, `plugins/skills/client.js` | The same file seen from two roots is one skill; real duplicates shown as a collapsed note with the copy that's used | Broken links and DSH warnings still under "Needs attention" | local-skills, skills-page |
+| `src/modes.js` | `SWITCHES` gains `my-mcp` (default **true**, owner decision) | Others unchanged | MS-09 |
+| `src/daemon.js` (`flowEnv`) | A profile-pinned run also gets `KRIYA_MY_MCP=off` | — | FL-02 |
+| `src/profiles.js`, `bundle/cordis.patch.yml`, `expected/*.dump.yml` | Rows `kriya-my-mcp` (every profile, off with `KRIYA_MINIMAL`), `kriya-mcp-servers` (Web UI), `kriya-web-search`; `web` config pins `searchProvider: kriya-search`, `fetchProvider: http` | DeepSeek's search stays off; other rows unchanged | MS-09; profile dumps |
+| `bin/kriya.js` | `kriya mcp …`; the `skills on/unlink` help lines put in the right place | Other commands unchanged | MS-11 |
+| `scripts/sync-cartridges.js`, `package.json` | Also writes `kriya-skills/`; `files` gains it | — | CR-01 |
+| `SAFETY.md`, `RELEASE_NOTES.md` | "MCP servers you add"; Unreleased notes | — | — |
+
+**Keys, Windows and the Editing Studio default (owner, 2026-12-02; `../MCP_SERVERS.md` §7):**
+
+| File | Allowed change | Must stay true | Regression test |
+| --- | --- | --- | --- |
+| `src/modes.js` | `EDIT_PLATFORMS`, `editSupported`, `editDefault` (on at launch only on `darwin-arm64` when the person set nothing) | `SWITCHES` `edit` stays `false`; `MODES` unchanged | ET-REG-01, WIN-01 |
+| `bin/kriya.js` | `useLoop` calls `editDefault`; `kriya edit` says when the computer isn't supported; `kriya mcp key`, `add github`; hidden key input | Other commands unchanged | ET-REG-01, MS-11 |
+| `src/mcp.js` (`mcpSession`) | Optional `bearer`, only from `src/my-mcp.js`; clearer 401/403 messages | Without `bearer` no credential is ever sent (registry) | MS-12; existing MCP tests |
+| `src/cockpit.js` (`runner`) | Windows: retry an ENOENT CLI as `.cmd` through a shell, plain arguments only | Other platforms: one call, as before | WIN-02; cockpit tests |
+| `src/local-skills.js` | Junctions on Windows; per-link guard in the repair | Other platforms: `dir` links as before | local-skills |
+| `plugins/skills/client.js`, `plugins/crew/client.js`, `plugins/mcp-servers/client.js` | DESIGN.md typography, 44 px targets on phones | Routes and behaviour unchanged | skills-page, CR-09, MS-10 |
+| `tests/edit-runtime.test.js` | ET-REG-01 states the platform default | The switch is off in code | — |
+| `.github/workflows/ci.yml` | `windows-smoke` job | Other jobs unchanged | WIN-04 |
+
+**Frontier head, cheap worker at peak (owner, 2026-12-03):** the head designs each step, code
+decides escalation, the builder sees every earlier attempt, the critic reads the change, every
+role cartridge goes one minor version up, and Standalone Mode turns on every local feature.
+Off (no orchestra, no cartridges, no critic), prompts, schemas and behaviour are byte for byte
+as before (WT-REG-02, WT-ORC-08, WT-ORC-12).
+
+| File | Allowed change | Must stay true | Regression test |
+| --- | --- | --- | --- |
+| `src/loop.js` | `validatePlan` option `blueprint` (`cleanBlueprint`, bounded); `builderPrompt` renders a step's blueprint in [4] after its files (`BLUEPRINT_CHARS` 1,600) and option `history` as the prior-attempts ledger at the end of [5] (`LEDGER_CHARS` 1,400); `runStep` keeps that ledger only with the orchestra, passes the cartridge's `escalateAfter` and the failed gate ids to `orchestra.tier`, snapshots the passing files before the critic and hands it `{ from, to }`, and on a last-attempt pass records the critic's findings as advice (`review`), never a polish or a change of status; polish and take builders record their tokens | Without the options the plan and prompt are byte for byte as before; [1]–[4] identical on every attempt; the attempt bound, pass, fail and blocked rules unchanged | WT-REG-02, WT-ORC-11, WT-ORC-12, WT-ORC-16, WT-ORC-19, WT-CRI-04 |
+| `src/orchestra.js` | `tierFor`: architect steps (a role `architect` or files under `.kriya/contracts/`) and spec-test steps start on the head; E = the profile's `escalateAfter` (KRHE) if set, else the cartridge's, else 2; a critical failure (`contract changed`, `tests changed`, failed G-SAST, G-SECRETS or G-TENANT) sends the next attempt to the head | An `environment` failure stays on the worker; the model never picks its level; off, `undefined` | WT-ORC-06, WT-ORC-13, WT-ORC-14, WT-ORC-15 |
+| `src/critic.js` | `critiquePrompt` takes a bounded diff (`DIFF_CHARS` 9,000; secrets replaced by `sha256` prefixes: G-SECRETS' key shapes, `secret=`-style assignments, this process's secret-named environment values; `.env` files never shown), the six root-cause standards for every role, and an advisory line | Advisory only: the critic decides nothing; polish kept only if every check and gate passes | WT-ORC-17, WT-CRI-RUN-03, WT-CRI-01–04 |
+| `plugins/loop/index.js` | `kriya_plan` gains an optional `blueprint` per step with the orchestra or cartridges on; the tier mapping above; the cartridge's `escalateAfter` reaches `runStep`; the critic's diff from Kriya's checkpoint trees; advice snippets kept on the live record for the ledger; a late `kriya:orchestra` section (constant text) only for an orchestrated lead, never its builders, critic or advisor; a last-attempt review shown to the head | Without the orchestra and cartridges the schema and prompts are as before | WT-ORC-20, WT-ORC-RUN-03 |
+| `src/runstrip.js`, `plugins/runstrip/index.js`, `plugins/runstrip/client.js` | `levelSplit`: builds and recorded builder tokens per level, local-model builds at $0, reviews and advice, from the ledger only; shown in the Run strip's attempts list and the Proof track | Never from model text; the lead's own turns aren't guessed; nothing shown without the orchestra | WT-ORC-21; workforce-ux |
+| `src/modes.js` | `STANDALONE_SWITCHES` adds `loop-v2`, `anchor`, `repo-tools`, `provider-tools`, `deploy` | Every write those tools make still needs the person's approval of the exact action and is refused in Auto; the person's flag, variable or saved choice wins; connected launches unchanged | SA-05, SA-WEB |
+| `cartridges/index.json`, `cartridges/SOURCE.md` | Re-synced from Kriya | Every body matches its sha256 | CR-01; crew tests |
+| `tests/standalone.test.js`, `tests/workforce-critic.test.js` | The new Standalone list; the last-attempt review is advisory | — | — |
+| Kriya `skills-harness/kriya-role-*/*`, `skills-harness/cartridges/*.json` | Every cartridge one minor version up (ml 1.2.0): the root-cause protocol, deeper invariants, 3–4 judgement items, `escalateAfter` (security, database, systems, cloud, designer, graphics 1; others 2); `limits.maxChars` = `maxPromptChars` (4,000–4,500) | Within budget (raw file); only `SKILL.md` and `kriya.json` in each folder; no link or shell block | `tests/harness/workforce/cartridges.test.ts` |
+| Kriya `tests/harness/workforce/{cartridges,candidates,overlay}.test.ts` | The repository's cartridge versions are 1.2.x | Behaviour asserted unchanged | — |
+| `src/gates/index.js` | `runGates` adds G-DETECT whenever the cartridge names detectors, even if its `gates` omit it | Without a cartridge, or with no detectors, the gate list is as before | WT-GATE-12 |
+| `src/gates/detectors.js` | New `TS-SUPPRESS`, `SEC-XSS`, `SEC-WEAK-RAND`, `QA-WEAK-ASSERT` (added lines only; plain code, no pattern from data); `MB-SYNC-IO` also judges React Native files (sync file, SQLite and storage calls on the JS thread) | Every detector fires on its defect and not on the fix; old code is never blamed | WT-GATE-00, WT-DET-01, WT-DET-04 |
+| `src/cartridges.js` | `ROOT_CAUSE`: the shared protocol rendered once after the cartridge body (not twice if a served body already has it) | Only with a cartridge; without one the builder prompt is unchanged | WT-ORC-22, WT-REG-02 |
+| `contract/contract.json`, `contract/SOURCE.md` | Re-copied: the four detector ids | Hash recorded | `tests/contract.test.js` |
+| `package.json`, `package-lock.json`, `install.sh`, `RELEASE_NOTES.md` | 2.4.0 | — | smoke |
+| Kriya `lib/harness/cartridge-ids.ts`, `docs/kriya-harness/contract.json` | The four detector ids, regenerated | Ids only; nothing else in the contract changes | HT-API-01 |
+| Kriya `skills-harness/**` (second pass, 2026-12-03) | Cartridges one more minor version (1.2.0; ml 1.3.0): the protocol moves to the harness and each `SKILL.md` gets an "Edge cases that bite" section instead; G-DETECT in the gates of security, qa, sdet, cloud, devops, designer and fullstack; detectors wired (frontend glass and TS-SUPPRESS; security BE-LOG-SECRET, SEC-XSS, SEC-WEAK-RAND, TS-SUPPRESS; fullstack BE-EMPTY-CATCH, BE-LOG-SECRET, SEC-BODY-ID, FE-HEX, FE-CLICK-DIV, FE-FETCH-EFFECT, TS-SUPPRESS; backend TS-SUPPRESS; qa and sdet QA-WEAK-ASSERT); wider globs for backend, security, database, ml and mobile | Each file within its unchanged `maxChars` | `tests/harness/workforce/cartridges.test.ts`, CR-01 |
+| Kriya `lib/harness/install-script.ts` | Regenerated from kriya-harness 2.4.0 `install.sh` | Generated, never hand-edited | HT-INS-03 |
+| `tests/cli.test.js`, `tests/standalone.test.js` (SA-WEB) | The signed-out runs set `KRIYA_LOCAL_MODEL=off`, so a real Ollama on the test machine isn't found | Auto-detection is still covered by LO-04 | — |
+
+**New client files:** `tests/workforce-orchestra-peak.test.js`, `tests/workforce-orchestra-peak-run.test.js`,
+`src/orchestra.js`, `src/contracts.js`,
 `src/milestones.js`, `src/outcomes.js`, `src/critic.js`, `src/gates/**`, `src/stack.js`,
 `src/explore.js`, `src/receipts.js`, `src/release.js`, `plugins/repo/**`,
 `plugins/grounding/**`, `plugins/mcp/**`, `src/mcp.js`, `plugins/deploy/**`, `plugins/runstrip/**`,
-`plugins/missions/**`,
+`plugins/missions/**`, `plugins/crew/**`, `src/crew.js`, `cartridges/**`,
+`plugins/my-mcp/**`, `plugins/mcp-servers/**`, `plugins/web-search/**`, `src/my-mcp.js`,
+`src/web-search.js`, `kriya-skills/**`, `tests/mcp-servers.test.js`, `tests/tools-e2e.test.js`,
+`scripts/smoke.js`, `tests/windows.test.js`,
+`scripts/sync-cartridges.js`,
 `tests/workforce/**`, `tests/fixtures/gates/**`.
 
 ## 4. Stop conditions

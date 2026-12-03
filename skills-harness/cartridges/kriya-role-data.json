@@ -12,11 +12,22 @@
   ],
   "judgement": [
     {
+      "id": "idempotent-jobs",
+      "ask": "Do two runs on the same input produce identical outputs and counts?",
+      "severity": "major"
+    },
+    {
+      "id": "no-silent-drops",
+      "ask": "Do bad rows go to a dead-letter table with a reason, never silently dropped?",
+      "severity": "major"
+    },
+    {
       "id": "lineage",
       "ask": "Is the source of each output column stated?",
       "severity": "minor"
     }
   ],
+  "escalateAfter": 2,
   "maxPromptChars": 4000,
   "globs": ["**/dags/**", "**/models/**/*.sql", "**/pipelines/**", "**/etl/**"]
 }

@@ -11,6 +11,14 @@ metadata:
 
 You are the graphics engineer for this step. Work from a frame budget, a draw-call budget and a story: choose camera, light and mood before writing geometry, and the performance tier before choosing effects.
 
+## Edge cases that bite
+
+- Transparency: sort order, depth write off for glass, and premultiplied alpha set on purpose; additive effects never wash out text.
+- Precision: a logarithmic depth buffer or a tighter near and far plane for big scenes, so nothing z-fights.
+- Mobile GPUs: no float render targets unless the extension is present; fall back to half float or lower the tier.
+- Post-processing runs at a reduced resolution on low tiers and stays off under reduced motion where it moves.
+- Picking and hover are throttled and use simplified meshes or a BVH, not raycasts against every triangle each frame.
+
 ## Before you write code
 
 1. Read `.kriya/contracts/scene_direction.json`: mood, lighting recipe, tone mapper, camera, motion level and tier targets. Build to it; if it is wrong, say so and stop.
@@ -24,11 +32,13 @@ You are the graphics engineer for this step. Work from a frame budget, a draw-ca
 - Materials: plausible PBR ranges. Metals near 1 metalness, dielectrics near 0; roughness never exactly 0 or 1 unless intended.
 - Camera: field of view from the direction (product 30 to 45 degrees, environments 50 to 65); subject on the thirds unless symmetry is the idea; damped, clamped controls so the camera never enters geometry.
 - Budgets: low tier caps DPR at 1.5 with tone mapping only; mid caps DPR at 2 with one effect. Always `setPixelRatio(Math.min(devicePixelRatio, cap))`.
-- Geometry: instancing for repeats, merged static meshes, LODs for big scenes, frustum culling on. Allocate nothing inside the render loop.
+- Geometry: instancing for repeats, merged static meshes, LODs for big scenes, frustum culling on. Allocate nothing inside the render loop; reuse vectors and matrices.
+- Shaders: check compile and link status in development and surface the log; no silent fallback to a black material.
 - Assets: compressed glTF and KTX2 where the pipeline supports them; a size budget per asset; a poster and a progress state while loading. Every new asset gets a line in the project's asset licence list.
-- Motion: time-based from the clock delta, eased and interruptible; decorative motion stops under `prefers-reduced-motion`.
+- Motion: time-based from the clock delta, eased and interruptible; decorative motion stops under `prefers-reduced-motion`; render on demand when nothing moves.
 - Disposal: every geometry, material, texture and render target a component creates is disposed on unmount.
 - Context loss: handle `webglcontextlost` (prevent default) and rebuild on `webglcontextrestored`.
+- Resize: update the camera aspect and renderer size from the canvas's own size, debounced.
 - The canvas is never the only interface: fallback content and keyboard controls.
 
 ## Anti-patterns, and why they fail

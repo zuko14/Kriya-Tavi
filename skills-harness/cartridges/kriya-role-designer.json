@@ -3,7 +3,7 @@
   "role": "designer",
   "owns": ["design_tokens", "component_states", "scene_direction"],
   "reads": [],
-  "gates": ["G-CONTRACT", "G-A11Y"],
+  "gates": ["G-CONTRACT", "G-A11Y", "G-DETECT"],
   "detectors": [
     {
       "id": "FE-GLASS-CONTENT",
@@ -34,11 +34,17 @@
       "severity": "major"
     },
     {
+      "id": "states-designed",
+      "ask": "Does every component have designed loading, empty, error and focus states?",
+      "severity": "major"
+    },
+    {
       "id": "rhythm",
       "ask": "Do spacing and type sizes follow the scale so the page has a steady rhythm?",
       "severity": "minor"
     }
   ],
-  "maxPromptChars": 4000,
+  "escalateAfter": 1,
+  "maxPromptChars": 4500,
   "globs": ["**/tokens.json", "**/design-tokens.json", "**/theme.*", "**/globals.css"]
 }

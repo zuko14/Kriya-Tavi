@@ -3,7 +3,7 @@
   "role": "security",
   "owns": ["threat_model"],
   "reads": ["api", "schema", "auth_matrix"],
-  "gates": ["G-TENANT", "G-SAST", "G-SECRETS"],
+  "gates": ["G-TENANT", "G-SAST", "G-SECRETS", "G-DETECT"],
   "detectors": [
     {
       "id": "SEC-BODY-ID",
@@ -16,6 +16,22 @@
     {
       "id": "BE-SQL-INTERP",
       "severity": "error"
+    },
+    {
+      "id": "BE-LOG-SECRET",
+      "severity": "error"
+    },
+    {
+      "id": "SEC-XSS",
+      "severity": "error"
+    },
+    {
+      "id": "SEC-WEAK-RAND",
+      "severity": "error"
+    },
+    {
+      "id": "TS-SUPPRESS",
+      "severity": "error"
     }
   ],
   "judgement": [
@@ -23,8 +39,34 @@
       "id": "threat-coverage",
       "ask": "Does every row of the threat model have a control and a test?",
       "severity": "major"
+    },
+    {
+      "id": "fail-closed",
+      "ask": "Do cross-tenant, unauthenticated and forged-role requests fail closed, with a test each?",
+      "severity": "major"
+    },
+    {
+      "id": "no-injection",
+      "ask": "Is every query, command, path and URL built from input parameterised or allow-listed?",
+      "severity": "major"
+    },
+    {
+      "id": "secret-hygiene",
+      "ask": "Are secrets kept out of code, logs and errors, and compared in constant time?",
+      "severity": "minor"
     }
   ],
+  "escalateAfter": 1,
   "maxPromptChars": 4000,
-  "globs": ["**/auth/**", "**/middleware*", "**/policies/**", "**/*policy*"]
+  "globs": [
+    "**/auth/**",
+    "**/middleware*",
+    "**/policies/**",
+    "**/*policy*",
+    "**/proxy*",
+    "**/rbac*",
+    "**/permissions*",
+    "**/oauth/**",
+    "**/webhooks/**"
+  ]
 }

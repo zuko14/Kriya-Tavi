@@ -3,7 +3,7 @@
   "role": "qa",
   "owns": [],
   "reads": ["api", "auth_matrix", "threat_model", "component_states"],
-  "gates": ["G-TRACE"],
+  "gates": ["G-TRACE", "G-DETECT"],
   "detectors": [
     {
       "id": "QA-ONLY",
@@ -12,15 +12,35 @@
     {
       "id": "QA-SKIP",
       "severity": "warn"
+    },
+    {
+      "id": "QA-WEAK-ASSERT",
+      "severity": "warn"
     }
   ],
   "judgement": [
+    {
+      "id": "criteria-mapped",
+      "ask": "Does every acceptance criterion map to a test named after it?",
+      "severity": "major"
+    },
+    {
+      "id": "unhappy-paths",
+      "ask": "Are boundary, invalid, concurrent and error cases tested, not only the happy path?",
+      "severity": "major"
+    },
+    {
+      "id": "specific-asserts",
+      "ask": "Do assertions check exact visible outcomes rather than only that nothing threw?",
+      "severity": "minor"
+    },
     {
       "id": "reproducible",
       "ask": "Does every reported bug carry exact reproduction steps?",
       "severity": "minor"
     }
   ],
+  "escalateAfter": 2,
   "maxPromptChars": 4000,
   "globs": ["**/*.test.*", "**/*.spec.*", "**/tests/**", "**/__tests__/**"]
 }

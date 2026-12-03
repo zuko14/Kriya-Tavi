@@ -190,7 +190,7 @@ describe("WT-SK-02/03: served only with harness.workforce on", () => {
     const { skills: served } = await list(device.token)
     expect(served.some((s) => s.id.startsWith("kriya-role-"))).toBe(false)
     expect(served.some((s) => "cartridge" in s || "invocation" in s)).toBe(false)
-    expect((await body(device.token, "kriya-role-backend", "1.0.0")).status).toBe(404)
+    expect((await body(device.token, "kriya-role-backend", "1.2.0")).status).toBe(404)
   })
 
   it("on: the roles follow the defaults with their blocks, kept out of the model's catalogue; skills.disabled applies", async () => {
@@ -220,10 +220,10 @@ describe("WT-SK-02/03: served only with harness.workforce on", () => {
     for (const s of on.skills.filter((s) => !s.id.startsWith("kriya-role-")))
       expect("cartridge" in s || "invocation" in s, s.id).toBe(false)
     expect(on.etag).not.toBe(off.etag)
-    const res = await body(device.token, "kriya-role-backend", "1.0.0")
+    const res = await body(device.token, "kriya-role-backend", "1.2.0")
     expect(res.status).toBe(200)
     expect(await res.text()).toMatch(/^# Backend: design the failure modes first/)
-    expect((await body(device.token, "kriya-role-game", "1.0.0")).status).toBe(404)
+    expect((await body(device.token, "kriya-role-game", "1.2.0")).status).toBe(404)
   })
 
   it("on without harness.defaultSkills: nothing is served", async () => {

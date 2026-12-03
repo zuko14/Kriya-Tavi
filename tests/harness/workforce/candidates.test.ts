@@ -684,7 +684,7 @@ describe("WT-DR: drafting a confirmed finding (scripted model)", () => {
     expect(c).toMatchObject({
       status: "awaiting_bench",
       cartridgeId: "kriya-role-frontend",
-      baseVersion: "1.0.0",
+      baseVersion: "1.2.0",
       findingIds: [id],
     })
     expect(c.diff).toContain("+" + ADDED)

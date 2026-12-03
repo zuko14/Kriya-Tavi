@@ -3,7 +3,7 @@
   "role": "fullstack",
   "owns": [],
   "reads": ["api", "schema", "auth_matrix", "design_tokens", "component_states"],
-  "gates": ["G-CONTRACT", "G-STACK", "G-UI", "G-API"],
+  "gates": ["G-CONTRACT", "G-STACK", "G-UI", "G-API", "G-DETECT"],
   "detectors": [
     {
       "id": "FS-DTO-DUP",
@@ -12,6 +12,34 @@
     {
       "id": "BE-SQL-INTERP",
       "severity": "error"
+    },
+    {
+      "id": "BE-EMPTY-CATCH",
+      "severity": "error"
+    },
+    {
+      "id": "BE-LOG-SECRET",
+      "severity": "error"
+    },
+    {
+      "id": "SEC-BODY-ID",
+      "severity": "warn"
+    },
+    {
+      "id": "FE-HEX",
+      "severity": "error"
+    },
+    {
+      "id": "FE-CLICK-DIV",
+      "severity": "error"
+    },
+    {
+      "id": "FE-FETCH-EFFECT",
+      "severity": "warn"
+    },
+    {
+      "id": "TS-SUPPRESS",
+      "severity": "warn"
     }
   ],
   "judgement": [
@@ -19,8 +47,19 @@
       "id": "no-leaks",
       "ask": "Does the interface avoid raw column names, needless internal ids and stack traces?",
       "severity": "major"
+    },
+    {
+      "id": "single-source",
+      "ask": "Are types generated from one source, with nothing hand-copied across the wire?",
+      "severity": "major"
+    },
+    {
+      "id": "round-trip",
+      "ask": "Does a write, reload and read back show the data persisted and the cache updated?",
+      "severity": "minor"
     }
   ],
+  "escalateAfter": 2,
   "maxPromptChars": 4000,
   "globs": []
 }

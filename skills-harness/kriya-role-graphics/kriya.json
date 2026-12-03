@@ -2,7 +2,7 @@
   "id": "kriya-role-graphics",
   "name": "Graphics engineer",
   "description": "Role cartridge for 3D and WebGL steps: the shot decided before geometry, managed colour, measured budgets, disposal and context loss handled, motion that respects reduced motion.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",
@@ -28,7 +28,7 @@
   },
   "verification": "Pass or fail comes only from the project's confirmed check and the Kriya gates this cartridge names, from exit codes; the cartridge adds no tool, approval or setting.",
   "limits": {
-    "maxChars": 4000
+    "maxChars": 4500
   },
   "evals": [
     {

@@ -151,6 +151,8 @@ Attempt `t ∈ {1..4}` of step `s` with role `r` gets tier
           worker  otherwise
 stuck(s, t) = t ≥ 2 ∧ sig(t−1) = sig(t−2)         (same failure signature twice; v2 `sig`)
 never escalate when class(t−1) = environment      (a stronger model can't install a tool: blocked, ask)
+head    if critical(t−1)                             (2026-12-03: contract changed, tests changed, or a failed G-SAST, G-SECRETS or G-TENANT)
+E = 0   for architect steps (files under .kriya/contracts/) and spec-test steps (2026-12-03)
 ```
 
 **Interaction with the loop guard (on by default since 2026-11-05).** Today

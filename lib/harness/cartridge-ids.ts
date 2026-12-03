@@ -93,6 +93,11 @@ export const DETECTOR_IDS = [
   "GX-NO-DISPOSE",
   "GX-DPR",
   "FE-ASSET-LICENCE",
+  // Peak upgrade (2026-12-03): escape hatches, HTML sinks, weak randomness, weak asserts
+  "TS-SUPPRESS",
+  "SEC-XSS",
+  "SEC-WEAK-RAND",
+  "QA-WEAK-ASSERT",
 ] as const
 
 // ORCHESTRA.md §5

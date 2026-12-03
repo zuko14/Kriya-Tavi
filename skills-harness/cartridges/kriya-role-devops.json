@@ -3,7 +3,7 @@
   "role": "devops",
   "owns": [],
   "reads": ["schema"],
-  "gates": ["G-IAC", "G-SECRETS", "G-STACK"],
+  "gates": ["G-IAC", "G-SECRETS", "G-STACK", "G-DETECT"],
   "detectors": [
     {
       "id": "OPS-LATEST",
@@ -23,8 +23,19 @@
       "id": "rollback",
       "ask": "Is the rollback one command, and is it written next to the change?",
       "severity": "major"
+    },
+    {
+      "id": "reproducible",
+      "ask": "Are images, dependencies and CI actions pinned so the same commit builds the same artifact?",
+      "severity": "major"
+    },
+    {
+      "id": "zero-downtime",
+      "ask": "Can the new and old versions run side by side during the deploy (expand, migrate, contract)?",
+      "severity": "minor"
     }
   ],
+  "escalateAfter": 2,
   "maxPromptChars": 4000,
   "globs": [
     "**/Dockerfile",

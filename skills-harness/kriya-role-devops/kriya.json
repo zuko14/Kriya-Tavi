@@ -2,7 +2,7 @@
   "id": "kriya-role-devops",
   "name": "DevOps engineer",
   "description": "Role cartridge for build and release steps: reproducible multi-stage builds, pinned images, health checks, expand-migrate-contract migrations and a written rollback.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",

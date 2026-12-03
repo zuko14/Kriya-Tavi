@@ -2,7 +2,7 @@
   "id": "kriya-role-sdet",
   "name": "SDET",
   "description": "Role cartridge for test-infrastructure steps: hermetic tests, fixed clocks and seeds, waits on conditions, data factories, property tests, no flakes and no blind retries.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",

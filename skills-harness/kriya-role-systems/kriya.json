@@ -2,7 +2,7 @@
   "id": "kriya-role-systems",
   "name": "Systems engineer",
   "description": "Role cartridge for systems and embedded steps: explicit ownership, bounded buffers and time, a fixed lock order, warnings as errors and sanitizers clean.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",

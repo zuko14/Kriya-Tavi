@@ -2,7 +2,7 @@
   "id": "kriya-role-security",
   "name": "Security engineer",
   "description": "Role cartridge for security steps: map trust boundaries, defence in depth for tenant data, identity only from the verified session, parameterised everything, explicit headers.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",

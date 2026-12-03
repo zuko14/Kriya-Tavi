@@ -123,13 +123,13 @@ describe("WT-OV: versions, overlay, rollback, outcomes, guard", () => {
     await promoteVersion(v.id, owner)
     const after = await served()
     expect(after.etag).toBe(before.etag)
-    expect(after.item.version).toBe("1.0.0")
+    expect(after.item.version).toBe("1.2.0")
     expect(after.text).not.toContain(LINE)
     // On: the active version, its body and its added keyword; the ETag changes
     harnessEnv(ON)
     const on = await served()
     expect(on.item.version).toBe(v.version)
-    expect(on.item.version).toBe("1.0.1")
+    expect(on.item.version).toBe("1.2.1")
     expect(on.text).toContain(LINE)
     expect(on.item.activation.keywords).toContain("focus ring")
     expect((on.item as { cartridge?: { role: string } }).cartridge?.role).toBe("frontend")
@@ -149,7 +149,7 @@ describe("WT-OV: versions, overlay, rollback, outcomes, guard", () => {
     const inside = devices.find((id) => canaryBucket(id, v.id) < 10)!
     const outside = devices.find((id) => canaryBucket(id, v.id) >= 10)!
     expect((await served(device(inside))).item.version).toBe(v.version)
-    expect((await served(device(outside))).item.version).toBe("1.0.0")
+    expect((await served(device(outside))).item.version).toBe("1.2.0")
     // Widening keeps every device already in: its bucket is under the larger share too
     await canaryVersion(v.id, 50, owner)
     expect((await served(device(inside))).item.version).toBe(v.version)
@@ -250,7 +250,7 @@ describe("WT-OV: versions, overlay, rollback, outcomes, guard", () => {
   it("WT-OV-04: one active and one canary per cartridge; promoting supersedes", async () => {
     const a = await approvedVersion("a")
     const b = await approvedVersion("b")
-    expect([a.version, b.version]).toEqual(["1.0.1", "1.0.2"])
+    expect([a.version, b.version]).toEqual(["1.2.1", "1.2.2"])
     await canaryVersion(a.id, 10, owner)
     await expect(canaryVersion(b.id, 10, owner)).rejects.toThrow(/already a canary/)
     await expect(
@@ -265,8 +265,8 @@ describe("WT-OV: versions, overlay, rollback, outcomes, guard", () => {
       "select version, status from kriya.harness_cartridge_versions order by version"
     )
     expect(rows).toEqual([
-      { version: "1.0.1", status: "superseded" },
-      { version: "1.0.2", status: "active" },
+      { version: "1.2.1", status: "superseded" },
+      { version: "1.2.2", status: "active" },
     ])
   })
 
@@ -276,14 +276,14 @@ describe("WT-OV: versions, overlay, rollback, outcomes, guard", () => {
     await promoteVersion(a.id, owner)
     await promoteVersion(b.id, owner)
     const before = await served()
-    expect(before.item.version).toBe("1.0.2")
+    expect(before.item.version).toBe("1.2.2")
     await rollbackVersion(b.id, owner)
     const after = await served()
-    expect(after.item.version).toBe("1.0.1")
+    expect(after.item.version).toBe("1.2.1")
     expect(after.etag).not.toBe(before.etag)
     // Rolling back the last one serves the repository's cartridge
     await rollbackVersion(a.id, owner)
-    expect((await served()).item.version).toBe("1.0.0")
+    expect((await served()).item.version).toBe("1.2.0")
     expect(
       (await pg.query("select count(*)::int as n from kriya.harness_cartridge_versions"))
         .rows

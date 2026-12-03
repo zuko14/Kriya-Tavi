@@ -28,6 +28,18 @@
     {
       "id": "FE-TROPE",
       "severity": "warn"
+    },
+    {
+      "id": "FE-GLASS-CONTENT",
+      "severity": "warn"
+    },
+    {
+      "id": "FE-GLASS-FALLBACK",
+      "severity": "error"
+    },
+    {
+      "id": "TS-SUPPRESS",
+      "severity": "warn"
     }
   ],
   "judgement": [
@@ -42,11 +54,17 @@
       "severity": "major"
     },
     {
+      "id": "accessible",
+      "ask": "Does every control work by keyboard with a visible focus and an accessible name?",
+      "severity": "major"
+    },
+    {
       "id": "motion-purpose",
       "ask": "Does every motion explain a change rather than decorate?",
       "severity": "minor"
     }
   ],
+  "escalateAfter": 2,
   "maxPromptChars": 4000,
   "globs": ["**/*.tsx", "**/*.jsx", "**/*.vue", "**/*.svelte", "**/*.css", "**/*.scss"]
 }

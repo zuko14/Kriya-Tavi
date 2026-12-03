@@ -2,7 +2,7 @@
   "id": "kriya-role-game",
   "name": "Game developer",
   "description": "Role cartridge for game steps: a frame budget, a fixed-timestep deterministic simulation apart from rendering, pools instead of per-frame allocation, and designed game feel.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",

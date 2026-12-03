@@ -19,8 +19,28 @@
       "id": "thumb",
       "ask": "Are touch targets at least 44 points, and does every gesture have a visible alternative?",
       "severity": "major"
+    },
+    {
+      "id": "offline-once",
+      "ask": "Is every action saved locally and synced exactly once after the network returns?",
+      "severity": "major"
+    },
+    {
+      "id": "lifecycle",
+      "ask": "Do listeners, timers and tasks follow the lifecycle and survive a kill and relaunch?",
+      "severity": "minor"
     }
   ],
+  "escalateAfter": 2,
   "maxPromptChars": 4000,
-  "globs": ["**/*.swift", "**/*.kt", "**/*.dart", "ios/**", "android/**"]
+  "globs": [
+    "**/*.swift",
+    "**/*.kt",
+    "**/*.dart",
+    "ios/**",
+    "android/**",
+    "**/mobile/**",
+    "**/expo/**",
+    "**/*.native.*"
+  ]
 }

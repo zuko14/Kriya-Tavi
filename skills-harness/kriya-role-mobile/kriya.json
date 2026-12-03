@@ -2,7 +2,7 @@
   "id": "kriya-role-mobile",
   "name": "Mobile engineer",
   "description": "Role cartridge for mobile steps: local-first writes with an idempotent sync queue, lifecycle-aware code, safe areas, permission-denied paths and nothing slow on the main thread.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",

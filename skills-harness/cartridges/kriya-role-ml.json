@@ -19,8 +19,32 @@
       "id": "honest-report",
       "ask": "Does the report state the comparison, its interval and what the metric misses?",
       "severity": "major"
+    },
+    {
+      "id": "no-leakage",
+      "ask": "Is preprocessing fit on training data only, with the test split untouched until the end?",
+      "severity": "major"
+    },
+    {
+      "id": "validated-output",
+      "ask": "Is every model output used by code decoded into a schema and validated?",
+      "severity": "major"
+    },
+    {
+      "id": "reproducible-runs",
+      "ask": "Are seeds, data versions and library versions recorded for every run?",
+      "severity": "minor"
     }
   ],
-  "maxPromptChars": 4000,
-  "globs": ["**/*.ipynb", "**/train*.py", "**/eval*.py", "**/prompts/**"]
+  "escalateAfter": 2,
+  "maxPromptChars": 4500,
+  "globs": [
+    "**/*.ipynb",
+    "**/train*.py",
+    "**/eval*.py",
+    "**/prompts/**",
+    "**/rag/**",
+    "**/agents/**",
+    "**/evals/**"
+  ]
 }

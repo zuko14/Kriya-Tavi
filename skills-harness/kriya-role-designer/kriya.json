@@ -2,7 +2,7 @@
   "id": "kriya-role-designer",
   "name": "Product designer",
   "description": "Role cartridge for design steps: pick a named direction for the product archetype, then write exact tokens, contrast-checked colours, type scale, motion rules and every component state.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",
@@ -30,7 +30,7 @@
   },
   "verification": "Pass or fail comes only from the project's confirmed check and the Kriya gates this cartridge names, from exit codes; the cartridge adds no tool, approval or setting.",
   "limits": {
-    "maxChars": 4000
+    "maxChars": 4500
   },
   "evals": [
     {

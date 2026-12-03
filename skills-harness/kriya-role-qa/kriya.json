@@ -2,7 +2,7 @@
   "id": "kriya-role-qa",
   "name": "QA engineer",
   "description": "Role cartridge for test-design steps: tests from the specification, equivalence classes and boundaries, interrupted journeys, one named test per acceptance criterion.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",

@@ -19,8 +19,24 @@
       "id": "invariants",
       "ask": "Does every unsafe block state the invariant that makes it safe?",
       "severity": "major"
+    },
+    {
+      "id": "bounded",
+      "ask": "Are buffers, queues, loops and real-time paths bounded, with no allocation in hot or interrupt paths?",
+      "severity": "major"
+    },
+    {
+      "id": "lock-order",
+      "ask": "Is one lock order used throughout, with no lock held across I/O?",
+      "severity": "major"
+    },
+    {
+      "id": "errors-propagated",
+      "ask": "Is every error handled or propagated with context, none ignored?",
+      "severity": "minor"
     }
   ],
+  "escalateAfter": 1,
   "maxPromptChars": 4000,
   "globs": ["**/*.rs", "**/*.c", "**/*.cc", "**/*.cpp", "**/*.h", "**/*.hpp"]
 }

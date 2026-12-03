@@ -2,7 +2,7 @@
   "id": "kriya-role-fullstack",
   "name": "Full-stack engineer",
   "description": "Role cartridge for full-stack slices: one source of truth for every type across the wire, generated not copied, identity on the server, a vertical slice proven by a real round trip.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",

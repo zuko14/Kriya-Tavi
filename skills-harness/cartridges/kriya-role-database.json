@@ -20,11 +20,34 @@
   ],
   "judgement": [
     {
+      "id": "rls-complete",
+      "ask": "Does every tenant table have row-level security with a policy per allowed operation?",
+      "severity": "major"
+    },
+    {
+      "id": "online-safe",
+      "ask": "Is every migration safe to run while the old code is live (no long locks, no drop in use)?",
+      "severity": "major"
+    },
+    {
+      "id": "indexed-access",
+      "ask": "Is every foreign key and filtered column indexed, and does each new query avoid a full scan?",
+      "severity": "minor"
+    },
+    {
       "id": "small-migrations",
       "ask": "Is each migration small and named for what it does?",
       "severity": "minor"
     }
   ],
+  "escalateAfter": 1,
   "maxPromptChars": 4000,
-  "globs": ["**/*.sql", "**/migrations/**", "**/schema.prisma", "**/drizzle/**"]
+  "globs": [
+    "**/*.sql",
+    "**/migrations/**",
+    "**/schema.prisma",
+    "**/drizzle/**",
+    "**/db/schema*",
+    "**/schema/*.ts"
+  ]
 }

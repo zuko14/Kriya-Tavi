@@ -19,8 +19,19 @@
       "id": "feel",
       "ask": "Does every player action get immediate, eased feedback?",
       "severity": "major"
+    },
+    {
+      "id": "deterministic",
+      "ask": "Does the same seed and input give the same state, with rules separate from rendering?",
+      "severity": "major"
+    },
+    {
+      "id": "frame-budget",
+      "ask": "Does the hot loop avoid allocation and stay inside the frame budget?",
+      "severity": "minor"
     }
   ],
+  "escalateAfter": 2,
   "maxPromptChars": 4000,
   "globs": ["**/game/**", "**/scenes/**", "**/*.gd"]
 }

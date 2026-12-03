@@ -2,7 +2,7 @@
   "id": "kriya-role-database",
   "name": "Database engineer",
   "description": "Role cartridge for schema and migration steps: constraints in the database, row-level security on every tenant table, indexed foreign keys, reversible migrations.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",

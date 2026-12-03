@@ -20,12 +20,26 @@
     {
       "id": "BE-LOG-SECRET",
       "severity": "error"
+    },
+    {
+      "id": "TS-SUPPRESS",
+      "severity": "warn"
     }
   ],
   "judgement": [
     {
       "id": "typed-errors",
-      "ask": "Are error responses typed and free of internal details?",
+      "ask": "Are error responses typed, mapped to the right status, and free of internal details?",
+      "severity": "major"
+    },
+    {
+      "id": "idempotent-writes",
+      "ask": "Does every mutating operation have one effect when repeated or raced (key, constraint or version)?",
+      "severity": "major"
+    },
+    {
+      "id": "authz-in-service",
+      "ask": "Is ownership checked in the service from the verified session, never from the request body?",
       "severity": "major"
     },
     {
@@ -34,12 +48,18 @@
       "severity": "minor"
     }
   ],
+  "escalateAfter": 2,
   "maxPromptChars": 4000,
   "globs": [
     "**/api/**",
     "**/routes/**",
     "**/server/**",
     "**/handlers/**",
-    "**/services/**"
+    "**/services/**",
+    "**/actions/**",
+    "**/workers/**",
+    "**/jobs/**",
+    "**/controllers/**",
+    "**/repositories/**"
   ]
 }

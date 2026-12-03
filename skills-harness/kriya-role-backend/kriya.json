@@ -2,7 +2,7 @@
   "id": "kriya-role-backend",
   "name": "Backend engineer",
   "description": "Role cartridge for backend steps: failure modes first, idempotent writes, timeouts, boundary validation, parameterised queries, layered handlers and structured logs without secrets.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",

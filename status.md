@@ -12559,6 +12559,188 @@ The source is `docs/kriya-harness/STRATEGIC_INTENTS_SOVEREIGN_COMPUTE_AND_ONBOAR
   - Kriya-Tavi `env -u OPENROUTER_API_KEY npm run check` → `Tests 3436 passed | 63 skipped (3499)`, exit 0.
 - **Not done** (owner's to decide): push (kriya-harness is 2 ahead, including the owner's own `595a893` bump; Kriya-Tavi is 1 ahead), `npm publish` of 2.1.1, and restarting the running `kriya` (pid 32627 still runs the old code).
 
+### Skills links and Crew CR-1 (2026-12-02, owner report with screenshots)
+
+- **Reported:** the Skills page listed 15 "broken link, its folder is gone" rows, each again as "Not loaded: … failed to follow symbolic link".
+- **Root cause:** `kriya skills link` linked `~/.kriya/skills/<name>` into `~/.claude/plugins/cache/…/superpowers/6.4.2-8ca22dba9a94/skills/<name>`. The plugin updated to `7.0.2` and its cache deleted the 6.4.2 folder.
+- **Fix** (kriya-harness `src/local-skills.js`, `src/launch.js`): `relinkMovedSkills()` re-points such a link to the newest version that has the same skill, on the Skills page and before each agent run; a broken link is reported once. On the owner's machine: 15 relinked, 100 skills, 0 broken, 0 warnings. The "hidden by a skill with the same name" rows are real duplicates (`~/.agents/skills` holds copies), not errors.
+- **Found while planning Crew:** with Kriya unreachable (Kriya-Tavi suspended on Render, so Standalone Mode) `cartridgeSource()` returned no cartridges, so every step ran with **no role**, though `cartridges` said on.
+- **Owner decision (in chat, 2026-12-02):** "the Kriya crew turn it by default on … we generally make it on forever". Crew is the `crew` switch, default true.
+- **Built, CR-1** (plan `docs/kriya-harness/crew/CREW.md`; rows in `upgrade_2.0/CHANGE_IMPACT_AND_SAFETY.md` §3 "Crew"):
+  - the sixteen cartridges shipped in the harness (`cartridges/index.json`, sha256 per body, from `skills-harness/` by `scripts/sync-cartridges.js`), used only when Kriya serves none;
+  - the Crew page: Story / Under the hood, the team, each project's plan as a role-tagged pipeline with gate chips, and the project's lead pin;
+  - the pin as `selectCartridge`'s `prefer` (after the plan's role and the globs, before BM25);
+  - `kriya-role-ml` 1.1.0 with the eight-stage playbook (problem, data, look, split, baseline, improve, evaluate once, ship);
+  - re-audit fix: a run pinned to a KRHE profile gets `KRIYA_CREW=off`, so experiments are not confounded;
+  - re-audit fixes from the browser check: badge contrast in light mode (was 1.5:1, now ≥ 5.21:1; dark ≥ 6.03:1) and an overflow of the team grid at 360 px.
+- **Commands and real output:**
+  - kriya-harness `npm run check` → `ℹ tests 1310 ℹ pass 1310 ℹ fail 0`, exit 0.
+  - Kriya-Tavi `npx vitest run tests/harness/default-skills.test.ts tests/harness/workforce` → `Tests 183 passed (183)`.
+  - Kriya-Tavi `npx vitest run tests/harness` → 450 passed, 1 failed: HT-INS-03 (the served `install.sh` copy differs from kriya-harness 2.2.1). It fails the same way with the Crew change stashed, so it is older than this work.
+  - Browser check on an isolated instance (`KRIYA_HOME` in the scratchpad, `--standalone --port 3099`, a seeded ML project): 1280 px light and dark, 360 px; no horizontal overflow; every Crew control ≥ 44 px; pin saved and cleared in `crew.json`; Missions and Skills unchanged; no Crew console error.
+- **Older bug noted, not changed:** `src/daemon.js` `PROFILE_ENV` has no `KRIYA_CARTRIDGES`, so KRHE's cartridge arms never reached a device.
+- **Not done** (owner's to decide): commits in both repositories, a release, deploying the ML cartridge 1.1.0 to Kriya, and restarting the running `kriya` so it loads the new code. CR-2 (playbook-aware planning) and CR-3 (several projects at once) are planned in CREW.md §6; a real-model check of the ML playbook needs the owner's go-ahead.
+- **Next exact action:** the owner reviews the Crew page after restarting `kriya`, then decides on commits and on CR-2.
+
+### Frontier head, cheap worker at peak (2026-12-03, owner's spec in chat)
+
+- **Asked:** a Frontier head (e.g. OpenRouter) with a small worker (9B on Ollama, 32,768 tokens) at peak quality and lowest cost, all of it working in Standalone Mode without Kriya-Tavi (suspended on Render). Rows in `upgrade_2.0/CHANGE_IMPACT_AND_SAFETY.md` "Frontier head, cheap worker at peak"; ARCHITECTURE.md §5 and ORCHESTRA.md §6 updated.
+- **Built (kriya-harness):**
+  - `kriya_plan` step `blueprint` (approach, symbols, edge cases, how to prove it), bounded to 1,600 characters in prompt section [4];
+  - `tierFor`: cartridge `escalateAfter` (`KRIYA_ESCALATE_AFTER` still wins); architect and `spec_tests` steps start on the head; contract changed, tests changed, G-SAST, G-SECRETS and G-TENANT send attempt 2 straight to the head; environment failures stay on the worker;
+  - the attempts ledger in [5] (bounded to 1,400 characters; [1]–[4] stay byte-stable for the KV cache);
+  - the critic reads the step's diff (9,000 characters at most, `.env` files never, secrets replaced by `[redacted sha256:…]`) and judges against six root-cause standards, advisory only; on the last attempt its findings are attached to the pass as advice, with no polish;
+  - lead guidance (`kriya:orchestra` section, only for the orchestrated lead);
+  - "Head and worker" telemetry from the ledger's builder records only, in the Run strip and the Proof track;
+  - `STANDALONE_SWITCHES` now turn on every local capability: workforce switches minus `mcp`, plus loop-v2, anchor, repo-tools, provider-tools and deploy.
+- **Built (Kriya-Tavi):** all sixteen `skills-harness/kriya-role-*` cartridges rewritten with a "Root cause first" protocol and deeper invariants:
+  - versions 1.1.0, and ml 1.2.0;
+  - 3–4 judgement items each;
+  - `escalateAfter` 1 for security, database, systems, cloud, designer and graphics, 2 for the rest;
+  - `maxPromptChars` equal to `limits.maxChars` (4,000; designer, graphics and ml 4,500).
+  Re-synced into kriya-harness `cartridges/index.json` with sha256 per body. Tests that pinned 1.0.x now expect 1.1.x.
+- **Prompt budget:** the measured worst-case builder prompt is 33,474 characters, about 11.2k tokens of the 32,768 window.
+- **Commands and real output:**
+  - kriya-harness `npm run build:studio && npm run build:brand && npm run check` → `ℹ tests 1353 ℹ pass 1352 ℹ fail 0 ℹ skipped 1`, exit 0. This includes the new `tests/workforce-orchestra-peak.test.js` (WT-ORC-11..21) and the real-DSH `tests/workforce-orchestra-peak-run.test.js` (WT-ORC-RUN-03, WT-CRI-RUN-03).
+  - kriya-harness `npm publish --dry-run` → 307 files, 1.6 MB, `cartridges/index.json` included. It stops with "You cannot publish over the previously published versions: 2.3.1", so a release needs a version bump.
+  - Kriya-Tavi `env -u OPENROUTER_API_KEY npm run check` → typecheck, lint and format pass; `Tests 1 failed | 3435 passed | 63 skipped (3499)`, exit 1. The failure is HT-INS-03 (the served `install.sh` pins `KRIYA_VERSION="2.1.1"`, behind kriya-harness), recorded above as older than this work and not changed here.
+  - Browser check on an isolated stack:
+    - setup: fake Kriya on 127.0.0.1, `KRIYA_HOME` in the scratchpad, one real orchestrated `kriya run` with a security step, then `kriya --port 3099 --runstrip …`;
+    - the Proof track shows "Head and worker: Builds: 1 on the worker (10k tokens), 2 on the head (20.2k tokens) · 1 review";
+    - checked at 1280 px and 360 px, light and dark; the text wraps at 360 px with no horizontal overflow;
+    - no console error from the checked page; the earlier errors come from the 401 before the token and from the server restart.
+- **Not checked:** the Run strip's split row while a step is running (it only shows during a run; covered by unit tests, not by the browser); a real 9B Ollama worker and a real frontier head (they need the owner's go-ahead, because they cost money or need the local model).
+- **Not done** (owner's to decide): commits in both repositories, a version bump and release of kriya-harness, refreshing the served `install.sh` copy (HT-INS-03), and deploying the 1.1.x cartridges to Kriya.
+- **Next exact action:** superseded by the second pass below.
+
+### Frontier head at peak, second pass: detectors, globs, release 2.4.0 (2026-12-03, owner's spec in chat)
+
+- **Built (kriya-harness):**
+  - `runGates` runs G-DETECT whenever a cartridge names detectors (WT-GATE-12);
+  - four new detectors, each firing on added lines only, and MB-SYNC-IO now catches sync file, SQLite and storage calls on the React Native JS thread:
+    - `TS-SUPPRESS`: `@ts-ignore`/`@ts-nocheck`/`eslint-disable` without a reason, `as any` outside tests;
+    - `SEC-XSS`: HTML sinks unless sanitized on the line;
+    - `SEC-WEAK-RAND`: `Math.random`/`random.*` in auth, token or session code;
+    - `QA-WEAK-ASSERT`: a test whose only checks are `toBeDefined`/`toBeTruthy`/`not.toThrow`;
+  - the root-cause protocol is the harness's `ROOT_CAUSE`, rendered once after the cartridge body, only with a cartridge, and not twice when a served 1.1.x body still carries it (WT-ORC-22);
+  - version 2.4.0 (`package.json`, lockfile, `install.sh`, RELEASE_NOTES);
+  - `contract/` re-copied (sha256 `39bdf59e…`);
+  - SA-WEB now accepts a machine whose running Ollama is found automatically.
+- **Built (Kriya-Tavi):**
+  - the four ids in `lib/harness/cartridge-ids.ts`, `docs/kriya-harness/contract.json` regenerated;
+  - cartridges 1.2.0 (ml 1.3.0), each `SKILL.md` with an "Edge cases that bite" section in place of the protocol, within the unchanged `maxChars`;
+  - G-DETECT in the gates of security, qa, sdet, cloud, devops, designer and fullstack;
+  - detectors wired as specified (frontend, security, fullstack, backend, qa, sdet);
+  - wider globs for backend, security, database, ml and mobile;
+  - `lib/harness/install-script.ts` regenerated from 2.4.0 (HT-INS-03 passes);
+  - version literals in the workforce tests moved to 1.2.x.
+- **Prompt budget:** the worst-case builder prompt is 34,271 characters, about 11.4k tokens of 32,768. The +797 characters are the protocol, now outside the cartridge budget. The test assumes a 6,000-character cartridge; real ones plus the protocol are at most about 5,300.
+- **Commands and real output:**
+  - Kriya-Tavi `env -u OPENROUTER_API_KEY npm run check` → `Test Files 286 passed | 5 skipped (291)`, `Tests 3436 passed | 63 skipped (3499)`, exit 0. Lint: 8 warnings, 0 errors, all in `tests/operator/golden/harness.ts` and its `.claude/worktrees` copies, which are older than this work.
+  - kriya-harness `npm run check`, run in parallel with the Kriya-Tavi check → 1353 pass, 2 fail:
+    - TE-RUN-01 passes alone, so that failure came from load;
+    - SA-WEB failed because a real Ollama model (created on this machine at 18:39) was found.
+  - A rerun alone also failed `login, doctor, run, logout` for the same reason: signed out, it found that Ollama and ran a real, free local request.
+  - Both tests now set the documented opt-out `KRIYA_LOCAL_MODEL=off`, so they're hermetic on any machine; LO-04 still covers auto-detection.
+  - Final kriya-harness `npm run build:studio && npm run build:brand && npm run check` → `ℹ tests 1356 ℹ pass 1355 ℹ fail 0 ℹ skipped 1`, exit 0.
+  - kriya-harness `npm publish --dry-run` → `@kriya-ai/harness` 2.4.0, 307 files, 1.6 MB, no error.
+- **Not done** (owner's to decide): push, `npm publish --access public`, and deploying the 1.2.x cartridges to Kriya.
+- **Next exact action:** the owner reviews the local commits, then pushes and publishes 2.4.0.
+
+
+### Standalone harness, MCP servers and web search (2026-12-02, owner report with screenshot)
+
+- **Reported:** the Skills page still showed "hidden by a skill with the same name" rows; the owner asked that a downloaded Kriya Harness work end to end without Kriya-Tavi (suspended on Render), with an MCP section (Playwright) so the agent can search and browse like Claude Code.
+- **Forensic findings** (`docs/kriya-harness/MCP_SERVERS.md` §1):
+  - `web_search` failed on every call: `ctx.web` was pinned to `deepseek-official`, which the Kriya patch disables;
+  - no MCP at all without Kriya, and DSH's own MCP client asks no approval;
+  - the 13 Kriya default skills and 18 Editing Studio skills came only from Kriya;
+  - `~/.agents/skills` counted twice when the project is the home folder;
+  - Playwright MCP writes into its working folder.
+  - Confirmed fine: Render's suspended answer is a 503, which the harness already treats as unreachable, so it goes to Standalone Mode.
+- **Built:**
+  - your MCP servers (`src/my-mcp.js`, `plugins/my-mcp`, the MCP page `plugins/mcp-servers`, `kriya mcp`), Playwright 0.0.85 as a preset; switch `my-mcp`, on by default (owner);
+  - `kriya-search` for `web_search` with the person's Brave Search or Tavily key;
+  - the shipped Kriya skills (`kriya-skills/`, MIT, with `NOTICES.md`);
+  - Skills page duplicates fixed.
+- **Re-audit fixes in the same session:**
+  - Full access refused every MCP action (its approval policy is `never`); it now runs them, as it runs the shell;
+  - `npx` on Windows needs a shell;
+  - a profile-pinned KRHE run and the minimal bench arm never get the person's servers;
+  - the patch had dropped `fetchProvider: http`, now restored.
+- **Commands and real output:**
+  - kriya-harness `npm run check` → `ℹ tests 1322 ℹ pass 1322 ℹ fail 0`, exit 0. An earlier full run had one timing failure in `tests/edit-engine.test.js` (1 s progress window under load); that file then passed alone (11/11) and in this full run.
+  - `node --test tests/tools-e2e.test.js` → TE-RUN-01 pass: the real DSH, standalone, a scripted model; `web_search` answered with its setup step, `mcp__notes__look` and `mcp__notes__write` returned the real server's results.
+  - Live, isolated Web UI (`--standalone --port 3098`, throwaway home): Playwright added from the page → `connected · 23 tools`; no `.playwright-mcp` in the project; the Skills page listed the 13 Kriya skills with no account.
+  - `kriya mcp` on a throwaway home → `playwright connected · 23 tools · actions allowed`.
+  - `npm pack --dry-run` → `cartridges/`, `kriya-skills/` and the new plugins included; 307 files, 1.57 MB.
+- **Not done** (owner's to decide):
+  - commits, a version bump and `npm publish`;
+  - whether the Editing Studio turns on by default (track E rule 2 keeps it behind `--edit`);
+  - secrets for MCP servers that need a token;
+  - a real-model web research run (paid, needs a go-ahead).
+- **Next exact action:** the owner restarts `kriya`, adds Playwright on the MCP page (and a search key if wanted), and decides on the release.
+
+### MCP keys, Windows safety, Editing Studio default, page design (2026-12-02)
+
+- **Owner request (in chat):**
+  - "the Edit Studio only supports Mac … for Windows they should not cause any problem";
+  - "fix … MCP server that needed a token, like GitHub";
+  - "the fonts, alignments and spaces should feel premium";
+  - everything must work for people who install from npm.
+- **Owner decision:** the Editing Studio is on by default where it runs (`darwin-arm64`), off everywhere else. This changes track E rule 2 ("default off") for supported Macs only; the switch itself stays `false` in code. `AGENTS.md` track E rule 2 still reads "default off": the owner may want that line updated.
+- **Built** (`docs/kriya-harness/MCP_SERVERS.md` §7):
+  - keys for MCP servers and the GitHub preset; `kriya mcp key`;
+  - `editDefault`;
+  - Windows fixes: junctions, `.cmd` servers and CLIs;
+  - the `windows-smoke` CI job with `scripts/smoke.js` and `tests/windows.test.js`;
+  - one page design across Skills, Crew and MCP; 44 px targets on phones.
+- **Commands and real output:**
+  - kriya-harness `npm run check` → `ℹ tests 1328 ℹ pass 1328 ℹ fail 0`, exit 0;
+  - `node scripts/smoke.js` → `smoke: all passed on darwin-arm64`;
+  - `kriya mcp key github` with a dummy token → `not connected: The server refused the token (401)`.
+  - Browser, isolated instance (`--standalone --port 3097`), 1280 and 360 px, light and dark:
+    - no overflow on Crew, MCP or Skills; 0 controls under 44 px;
+    - secondary text 5.84:1;
+    - the token saved from the page, shown as its last four, and never returned.
+- **Not verified:** Windows itself (the `windows-smoke` job runs on the next push); a real GitHub token.
+- **Not done** (owner's to decide): commits, version bump, `npm publish`, push.
+
+### Free local models, production pass (2026-12-02)
+
+- **Owner request:** a person who downloads a free Ollama model uses it with Kriya Harness, production-level.
+- **Found:**
+  - local models needed `--local-model`;
+  - the pick could choose a model without tool support (Ollama refuses tools for it);
+  - Ollama's 4,096-token default silently cut the harness's prompt;
+  - `KRIYA_LOCAL_CONTEXT` was never set;
+  - there was no list or choice in the app.
+- **Built** (`docs/kriya-harness/LOCAL_MODELS.md` §8):
+  - automatic discovery in Standalone Mode;
+  - tool capability from `/api/show`;
+  - the `<model>-kriya` variant with a 32k window (`/api/create` `from` + `parameters`), with the window passed to DSH;
+  - the Local models list and choice in Settings → Models and the Developer tab.
+- **Commands and real output:**
+  - kriya-harness `npm run check` → `ℹ tests 1336 ℹ pass 1336 ℹ fail 0`, exit 0;
+  - `node --test tests/local-ollama.test.js` → 8 pass, including two real-DSH runs.
+  - Browser on an isolated instance with a fake Ollama on 11434: the list, the choice, and after a restart `kriya: llama3.2:3b-kriya (Ollama, http://127.0.0.1:11434/v1) runs on this computer … Made llama3.2:3b-kriya: the same model with a 32,768-token window`.
+- **Not verified:** a real Ollama (installing it needs the owner's go-ahead).
+- **Not done:** commits, version bump, publish.
+
+### Local models: started for the person, all in the picker (2026-12-02)
+
+- **Owner request:** installed local models show when Kriya Harness opens, with no manual Ollama start, and are chosen in the app.
+- **Built** (`docs/kriya-harness/LOCAL_MODELS.md` §9):
+  - `startOllama` on macOS, Windows and Linux;
+  - every tool-capable installed model as its own picker entry (`local-2`…`local-12`), sized and routed by the relay;
+  - "Make default" in the Developer tab;
+  - plain model names in the picker and in the startup line.
+- **Commands and real output:**
+  - kriya-harness `npm run check` → `ℹ tests 1338 ℹ pass 1338 ℹ fail 0`, exit 0.
+  - Live: the picker showed both tool-capable models. After choosing "Local · llama3.2:3b" and sending a message, the fake Ollama logged `CHAT llama3.2:3b-kriya 50`.
+- **Limit:** a model pulled while running joins at the next start.
+- **Not verified:** a real Ollama.
+
 ### Harness 2.0 owner approvals
 
 - **Approved WD-01** (owner in chat, 2026-11-23: "Approve WD-01, start W0"): build only on documented DSH seams, no fork. 

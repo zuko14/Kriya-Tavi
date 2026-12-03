@@ -3,7 +3,7 @@
   "role": "sdet",
   "owns": [],
   "reads": [],
-  "gates": ["G-FLAKE"],
+  "gates": ["G-FLAKE", "G-DETECT"],
   "detectors": [
     {
       "id": "SD-SLEEP",
@@ -12,15 +12,30 @@
     {
       "id": "SD-XPATH",
       "severity": "warn"
+    },
+    {
+      "id": "QA-WEAK-ASSERT",
+      "severity": "warn"
     }
   ],
   "judgement": [
+    {
+      "id": "hermetic",
+      "ask": "Does every test own its data, clock and randomness, with no order dependence?",
+      "severity": "major"
+    },
+    {
+      "id": "no-sleeps",
+      "ask": "Do tests wait for conditions with timeouts instead of fixed sleeps or blind retries?",
+      "severity": "major"
+    },
     {
       "id": "runtime",
       "ask": "Does the suite stay within the runtime ceiling the plan states?",
       "severity": "minor"
     }
   ],
+  "escalateAfter": 2,
   "maxPromptChars": 4000,
   "globs": [
     "**/playwright.config.*",

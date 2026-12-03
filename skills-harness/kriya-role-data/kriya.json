@@ -2,7 +2,7 @@
   "id": "kriya-role-data",
   "name": "Data engineer",
   "description": "Role cartridge for data pipeline steps: a data contract first, idempotent upserts and atomic partitions, backfill-safe incremental jobs, dead letters and lineage.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "status": "active",
   "trust": "curated",
   "license": "MIT",
