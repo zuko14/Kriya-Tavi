@@ -176,6 +176,10 @@ as before (WT-REG-02, WT-ORC-08, WT-ORC-12).
 | `src/lean.js` smart lean, `plugins/loop`, `plugins/router` | Smart lean (on unless `KRIYA_LEAN=off`): heavy tool families (browser/Playwright MCP, reverse engineering, hosted DB/deploy/providers) are hidden from an agent whose latest message or step doesn't call for them, recomputed per message; builders don't get the skill catalogue tool when JIT skills inlined one | Hidden, never removed; the person's words bring them back | WP-BR-RUN-01, ST-RUN-06 |
 | `src/usage.js` (new), `plugins/loop`, `plugins/router`, `plugins/runstrip` | Run strip "Used in this session": skills (loaded or inlined), MCP servers, connectors and Kriya tools, counted from executed calls in this process; builders count for their lead | Read-only display, in memory; never from model text | US-01 |
 | `plugins/loop` plan todos | Switch `plan-todos` (`KRIYA_PLAN_TODOS`, on): the plan's steps appear as DSH's task list, ticked as code marks them; orchestrated leads end with Done / How / Not done / Next | Off: as before | upgrade-1205, cascade-run |
+| `plugins/context` (new), `src/context-meter.js` (new), `src/profiles.js`, `bundle/cordis.patch.yml` | The Context tab (owner, 2026-12-05, "like Claude Code's context panel"): the open session's latest request by category (system prompt, Kriya guidance, system, Kriya and MCP tools, skills, memory files, messages, tool results), the window used and free, installed skills marked loaded / inlined / not used, MCP servers and connectors used. Measured through DSH's documented `system-prompt/assemble` and `llm/stream` waterfalls; estimates at 4 characters a token are scaled to the provider's reported prompt when known | Read-only: changes no prompt, tool or request; auxiliary calls (titles, compaction) not counted; a measuring error never stops a request; Web UI only | CX-01..04 |
+| `plugins/overview` | Its Connectors list now shows the person's MCP servers (it was always empty) | Read-only | existing overview tests |
+| `src/intent.js` router picks | A skill is named or inlined only when it shares at least two distinct words with the request (`MIN_MATCHED`), and Kriya's video-editing skills only when the request says one of their own keywords; "one" and "tell" are stop words. Found with the Context tab: a package.json question had a captions skill inlined | Fewer, not other, picks; the model can still load any skill itself | IR-08 (updated), IR-09, IR-10 |
+| `src/modes.js` `STANDALONE_SWITCHES` | Standalone also turns on `tiered-tests` and `auto-continue` (owner, 2026-12-05: everything built on by default in Standalone) | Each yields to the person's own flag or variable; the last step still runs the full check; continues capped at 3 and stop at `KRIYA_DAILY_CAP_USD` | standalone tests |
 
 **New client files:** `tests/workforce-orchestra-peak.test.js`, `tests/workforce-orchestra-peak-run.test.js`,
 `src/orchestra.js`, `src/contracts.js`,
@@ -187,7 +191,7 @@ as before (WT-REG-02, WT-ORC-08, WT-ORC-12).
 `src/web-search.js`, `kriya-skills/**`, `tests/mcp-servers.test.js`, `tests/tools-e2e.test.js`,
 `scripts/smoke.js`, `tests/windows.test.js`,
 `scripts/sync-cartridges.js`,
-`tests/workforce/**`, `tests/fixtures/gates/**`, `src/continue.js`, `src/scout.js`, `src/usage.js`,
+`tests/workforce/**`, `tests/fixtures/gates/**`, `src/continue.js`, `src/scout.js`, `src/usage.js`, `src/context-meter.js`, `plugins/context/**`, `tests/context.test.js`,
 `tests/upgrade-1205.test.js`, `tests/cascade-run.test.js`.
 
 ## 4. Stop conditions

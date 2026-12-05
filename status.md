@@ -12737,6 +12737,19 @@ The source is `docs/kriya-harness/STRATEGIC_INTENTS_SOVEREIGN_COMPUTE_AND_ONBOAR
 - **Not verified:** a real paid or local-model run of Cascade; the "Used in this session" section rendered in a live run (unit-tested, US-01); Windows itself.
 - **Next exact action:** the owner reviews the diff and decides on local commits; then one bounded Kriya-HR run on Cascade with `KRIYA_DAILY_CAP_USD` set, comparing cost with the 2026-12-03 run.
 
+### Context tab, router accuracy, Standalone defaults (2026-12-05, owner's screenshot of Claude Code's context panel)
+
+- **Owner request:** a context panel like Claude Code's in Kriya Harness (messages, MCP tools, system tools, system prompt, skills, memory files; which skills and tools were used), production-level; skills and tools picked accurately; everything built on by default in Standalone, since Kriya's server is suspended on Render.
+- **Built (kriya-harness):** the Context tab (`plugins/context`, `src/context-meter.js`), measured from the request DSH sends (`system-prompt/assemble`, `llm/stream`); installed skills marked loaded / inlined / not used; MCP servers with use counts; connectors and Kriya tools used. The Overview tab's Connectors now list MCP servers (always empty before). Standalone turns on `tiered-tests` and `auto-continue` too.
+- **Found with it, fixed:** on a real local-model request, "In one sentence, what does package.json in this folder define?" got the video skill `kriya-edit-handoff` inlined (one shared word, "package"); a rephrase got `kriya-edit-captions` ("read", "one"). The router now needs two distinct shared words and gates the 18 video-editing skills on their own keywords. After the fix, the same question inlines nothing; coding, review and video requests keep their picks (IR-09, IR-10).
+- **Found, not fixed:** on the first run, the local 9B (mimo-v2.6) answered "No question was asked — the message only contained a timestamp": it took DSH's time-context note for the whole message. Model behaviour; not reproduced on the two later runs.
+- **Ran:**
+  - `node --test tests/context.test.js tests/intent.test.js tests/standalone.test.js` → all pass;
+  - kriya-harness `npm run build:studio && npm run build:brand && npm run check` → `ℹ tests 1406 ℹ pass 1405 ℹ fail 0 ℹ skipped 1`, exit 0;
+  - Browser, isolated instance (`--standalone --port 3095`, a fresh scratchpad home, no API keys, the local Ollama model only, free): the Context tab showed 28.9% of a 32.8K window by category, 24 tools, 31 skills installed; 360 px dark: no overflow, every button ≥ 44 px; 1280 light.
+- **Not verified:** the provider-reported prompt replacing the estimate in a live run (the local turn was still running; unit-tested in CX-03); a paid model.
+- **Next exact action:** the owner opens the Context tab during a real Kriya-HR run and checks which skills were loaded or inlined.
+
 ### Standalone harness, MCP servers and web search (2026-12-02, owner report with screenshot)
 
 - **Reported:** the Skills page still showed "hidden by a skill with the same name" rows; the owner asked that a downloaded Kriya Harness work end to end without Kriya-Tavi (suspended on Render), with an MCP section (Playwright) so the agent can search and browse like Claude Code.
