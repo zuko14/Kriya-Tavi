@@ -12753,7 +12753,10 @@ The source is `docs/kriya-harness/STRATEGIC_INTENTS_SOVEREIGN_COMPUTE_AND_ONBOAR
   - `node --test tests/progress.test.js tests/standalone.test.js tests/edit-engine.test.js tests/strict-run.test.js tests/workforce-three-run.test.js` alone → `ℹ tests 45 ℹ pass 45 ℹ fail 0`;
   - `node --test tests/effort.test.js …` (EF-01..08 with own-models, workforce-launch, local-model, local-lead suites) → 53 pass, 0 fail;
   - Browser, isolated instance (`--standalone --local-model --port 3097`, scratchpad home, fake OpenRouter key, nothing sent to OpenRouter): picker entries short; Effort menu Default/Low/Medium/High/Xhigh on the Cascade choice; none on the local model; one local-model turn completed correctly with every new hook on (7 m 17 s at 6.3 tok/s under test load); 1280 and 360 px, no overflow.
-- **Not verified:** a paid OpenRouter request carrying `reasoning.effort` (needs a go-ahead), including whether every OpenRouter model accepts `xhigh`; the auto-check and checklist on a real Kriya-HR run; the full suite re-run after the two fixes (the five files re-ran alone).
+- **Paid check (owner's go-ahead, 2026-12-05), `deepseek/deepseek-v4.1-flash-1017` on OpenRouter, isolated home:**
+  - `kriya run --standalone --json "What is 17 times 23? Answer with the number only."` → `391`; request header `"reasoningEffort":"low"` (auto, short question); 11,698 in / 3 out tokens; own-spend 1,497 micro-USD;
+  - direct requests, same puzzle, `reasoning.effort` low / high / xhigh → all 200, answer 120 (correct); reasoning tokens 226 / 219 / 366. The model accepts all three levels; on this small puzzle low and high thought about the same, xhigh longer. Whether low and high differ on harder work for this model is unknown.
+- **Not verified:** whether every OpenRouter model accepts `xhigh`; the auto-check and checklist on a real Kriya-HR run; the full suite re-run after the two fixes (the five files re-ran alone).
 - **Next exact action:** the owner restarts `kriya`, runs one Kriya-HR task on an OpenRouter model with "Default" effort, and checks the Proof page and checklist.
 
 ### Context tab, router accuracy, Standalone defaults (2026-12-05, owner's screenshot of Claude Code's context panel)
