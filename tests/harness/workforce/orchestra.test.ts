@@ -29,6 +29,7 @@ beforeEach(async () => {
     KRIYA_HARNESS_WORKFORCE: undefined,
     KRIYA_HARNESS_ORCHESTRA_HEAD: undefined,
     KRIYA_HARNESS_ORCHESTRA_WORKER: undefined,
+    KRIYA_HARNESS_ORCHESTRA_CODER: undefined,
   })
   await tiers("{budget,balanced,escalation}")
 })
@@ -67,6 +68,25 @@ describe("WT-ORC-03: the orchestra advert", () => {
     expect(await list()).not.toHaveProperty("orchestra")
     await tiers("{balanced,escalation}")
     expect(await list()).not.toHaveProperty("orchestra")
+  })
+
+  it("Cascade: a third level only when the owner names a different tier the plan allows", async () => {
+    harnessEnv({
+      KRIYA_HARNESS_WORKFORCE: "on",
+      KRIYA_HARNESS_ORCHESTRA_CODER: "balanced",
+    })
+    const body = await list()
+    expect(body.orchestra).toEqual({
+      head: "escalation",
+      worker: "budget",
+      coder: "balanced",
+    })
+    ModelsResponse.parse(body)
+    harnessEnv({ KRIYA_HARNESS_ORCHESTRA_CODER: "budget" })
+    expect((await list()).orchestra).toEqual({ head: "escalation", worker: "budget" })
+    harnessEnv({ KRIYA_HARNESS_ORCHESTRA_CODER: "balanced" })
+    await tiers("{budget,escalation}")
+    expect((await list()).orchestra).toEqual({ head: "escalation", worker: "budget" })
   })
 
   it("an invalid setting value never reaches a device", async () => {

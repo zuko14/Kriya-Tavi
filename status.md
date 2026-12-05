@@ -12647,6 +12647,95 @@ The source is `docs/kriya-harness/STRATEGIC_INTENTS_SOVEREIGN_COMPUTE_AND_ONBOAR
 - **Not done** (owner's to decide): push, `npm publish --access public`, and deploying the 1.2.x cartridges to Kriya.
 - **Next exact action:** the owner reviews the local commits, then pushes and publishes 2.4.0.
 
+### A real Kriya-HR run: tool errors, Docker and skills (2026-12-03, owner report with screenshots)
+
+- **Session diagnosed:** `~/.kriya/sessions/…/session-329cc054`. Orchestration, OpenRouter head, Auto mode.
+- **Causes found (each from the session file, reproduced with `sandbox-exec` where it was the sandbox):**
+  - `fnm use` and `supabase …` failed with "Operation not permitted". Auto's folder sandbox denies `~/.local/state` and `~/.supabase`, and Auto approves nothing. The agent's workaround `HOME=/tmp/…` then broke the project's integration tests.
+  - Docker: the agent found Docker.app but asked the person, because nothing said it may start it. `open -g -a Docker` and `docker info` work inside the sandbox.
+  - A local `supabase db reset` was refused as "hosted database". `PERSONS_ONLY` matched every `db reset`, but the CLI resets the local stack unless `--linked`/`--db-url`.
+  - Skills: the router named four skills, and the model loaded none.
+  - The lead never called `kriya_plan`, so no worker, cartridge or gate ran. The head made every call (model behaviour; unchanged).
+  - The turn ended on an OpenRouter 402 `in_flight_budget_exhausted`, a refusal that settles in seconds.
+  - Two errors were the model's own: a read past the end of a file, and a missing `eslint.config.mjs`.
+- **Fixed in kriya-harness (uncommitted):** rows "real-run fix, 2026-12-03" in `upgrade_2.0/CHANGE_IMPACT_AND_SAFETY.md`.
+  - `PERSONS_ONLY` local Supabase.
+  - The agent's `SUPABASE_HOME`; provider tools keep the person's.
+  - Switch `devenv`, on: start Docker, `fnm exec`, never fake HOME.
+  - The router inlines the best one or two small skills.
+  - The relay re-asks after the in-flight 402.
+- **Tests added:** WT-DEP-08b, LG-SW-02, IR-08, OM-06b, and env.test.js "agent's Supabase home".
+- **Ran:**
+  - `SUPABASE_HOME=<new tmp dir> sandbox-exec … supabase status` → no permission error; the CLI made the folder (`telemetry.json`).
+  - kriya-harness `npm run build:studio && npm run build:brand && npm run check` → `ℹ tests 1361 ℹ pass 1360 ℹ fail 0 ℹ skipped 1`, exit 0.
+- **Not verified:** a new real run on a paid model. That needs the owner's go-ahead.
+- **Cost follow-up (owner, same day: "more than one dollar … without implementing anything"; run everything on the local model):**
+  - Measured from the session file: 29 model calls; 286,247 uncached input, 3,589,514 cache-read and 14,772 output tokens.
+  - The first request was already 33,388 tokens. 94 tools were sent, 64,249 characters of schemas, about 20K of them from the person's Playwright MCP server.
+  - Steps 2–18 made one tool call each, so the whole history was resent each time (47 `read`s).
+  - Price per token: not recorded here (unknown; not invented).
+  - Added: lean mode (`src/lean.js`), the batching sentence in `devenv`, and `KRIYA_DAILY_CAP_USD` (`src/spend.js`). Rows are in CHANGE_IMPACT.
+  - Probe on the real DSH: a fake local server captured the first request of `kriya run --local-model` in a fresh Kriya home.
+    - Default: 31 tools, 19,482 characters of schemas, 36,843 in all.
+    - `KRIYA_LEAN=off`: 65 tools, 38,598 characters, 55,738 in all.
+    - DSH's skill catalog (8,970 characters, 38 skills including the person's `~/.agents` ones) is unchanged; changing it needs DSH.
+  - kriya-harness `npm run check` → `ℹ tests 1367 ℹ pass 1366 ℹ fail 0 ℹ skipped 1`, exit 0.
+  - The first full run had 2 fails, both fixed:
+    - LG-SW-02: the guidance had grown past its length bound;
+    - TE-RUN-01: lean hid the person's own MCP tools; they now stay.
+  - **Not verified:** the accuracy of a 9B local model on the Kriya-HR task (no real run yet).
+- **Next exact action:**
+  - The owner restarts `kriya` so the linked checkout loads the change, optionally with `KRIYA_DAILY_CAP_USD`.
+  - The owner picks the local model in the picker and re-runs one bounded Kriya-HR step, then decides on a local commit.
+- **Local lead (owner, same day: a mode that runs on the local model and calls the frontier for complex decisions; "first build everything and run the test"):**
+  - Built (uncommitted; rows in `upgrade_2.0/CHANGE_IMPACT_AND_SAFETY.md`):
+    - the "Local lead · <local> + <head>" picker entry (`src/local-lead.js`);
+    - the head's plan refinement, stuck-step diagnosis and advice, tool-less, at most `KRIYA_HEAD_CALLS` (default 8) a session;
+    - `src/local-stream.js`: one local request at a time, thinking off for a builder's first attempt, tool-argument repair;
+    - the relay re-asks a paid provider's 429 too (at most 180 s in all);
+    - switch `pruner` (DSH's tool-result pruner);
+    - Run strip chips "frontier N/M" and "$x of $y today".
+  - Ran:
+    - `node --test tests/local-lead.test.js` → `ℹ pass 17 ℹ fail 0`;
+    - `node --test tests/local-lead-run.test.js` (LL-RUN-01, the real DSH, scripted fakes) → `ℹ pass 1`;
+    - kriya-harness `npm run build:studio && npm run build:brand && npm run check` → `ℹ tests 1385 ℹ pass 1383 ℹ fail 1 ℹ skipped 1`, exit 1.
+  - The one failure, TE-RUN-01 ("mcp__notes__look offered"), is a race that already existed:
+    - `plugins/my-mcp` connects servers without waiting (by design), so the first model request can go out before the stdio server's tools are registered;
+    - on this checkout it failed 2 of 5 runs alone;
+    - on committed `HEAD` (`e7927b3`, a throwaway worktree) it failed 3 of 6 runs.
+    - Not fixed: it needs a change to `plugins/my-mcp` (wait briefly for local servers) or to the test, and that is the owner's decision.
+  - **Not verified:**
+    - a real local model or a paid head (no paid call was made);
+    - the accuracy of a 9B model on a real task.
+  - **Not built** from the pasted spec: auto-continue past a turn's budget, tiered targeted tests, and the full anti-cheat diff guard.
+  - **Next exact action:** the owner decides on the TE-RUN-01 race and on a local commit, then runs one bounded Kriya-HR step on Local lead.
+
+
+### Cascade, auto-continue, tiered tests, anti-cheat guard, MCP readiness (2026-12-05, owner's spec in chat)
+
+- **Owner request:** fix the TE-RUN-01 race and the daemon's dropped profile names; build auto-continue, tiered targeted tests and the full anti-cheat diff guard; a three-level Cascade mode (local scout, cheap coder, frontier architect) that cuts the bill; a "what was used" panel (skills, MCP, connectors); a plan checklist and a closing report. No paid call, no push, no publish.
+- **Built (both repos uncommitted; rows "2026-12-05" in `upgrade_2.0/CHANGE_IMPACT_AND_SAFETY.md`, design in `ORCHESTRA.md` §9):**
+  - `plugins/my-mcp` readiness wait (≤ 2 s, quick local stdio servers only);
+  - `src/daemon.js` `PROFILE_ENV` takes the Harness 2.0 arms;
+  - `src/strict.js` anti-cheat additions for JS/TS/Python/Go/Rust;
+  - tiered tests (`tiered-tests`, off) and auto-continue (`auto-continue`, off, capped, respects `KRIYA_DAILY_CAP_USD`);
+  - Cascade: `coder` level in own models, launch, picker, Settings → Models, Kriya `harness.orchestraCoder` (fallback "off") and contract `orchestra.coder`; scout dossier and `kriya_scout`; lean Cascade lead; `cascadeTierFor`; critic and advisor never on the local model;
+  - smart lean (heavy tool families only when the words call for them); builders lose the skill catalogue tool when a skill is inlined;
+  - Run strip "Used in this session" (`src/usage.js`, from executed calls) and the 3-level split; plan todos (`plan-todos`, on); a Done / How / Not done / Next closing report for orchestrated leads.
+- **Measured** (CS-RUN-01, the first lead request, real DSH, scripted model): Orchestration 31 tools, 24,271 schema characters, 32,328 in all; Cascade 16 tools, 9,085 schema characters, 17,802 in all. Scout dossier built in 117 ms on kriya-harness. Dollar savings on a real run: not measured (no paid call).
+- **Screenshot errors (exit code 1):** the model's own probes (`ls .kriya` before it existed, `which`) and a correct python check that flagged undeclared functions, which the agent then fixed. Not harness faults; the dossier and a lead without `bash` remove most such probes.
+- **Incident, repaired:** a `npx prettier --write` was run on 25 kriya-harness files, which has no prettier setup. Every tracked file was restored to its HEAD layout by token alignment and checked (prettier of the restored file is byte-identical to the reformatted one, so no code changed); `src/lean.js` from its pre-edit text in the session transcript. Lines changed since HEAD in those files are in prettier's wrapping without semicolons.
+- **Ran:**
+  - kriya-harness `npm run build:studio && npm run build:brand && npm run check` → `ℹ tests 1400 ℹ pass 1399 ℹ fail 0 ℹ skipped 1`, exit 0;
+  - `node --test tests/tools-e2e.test.js` (TE-RUN-01) five times in a row → `ℹ pass 1 ℹ fail 0` each;
+  - `node scripts/smoke.js` → `smoke: all passed on darwin-arm64`; `node --test tests/windows.test.js` → `ℹ pass 6 ℹ fail 0`;
+  - `npm pack --dry-run` → `@kriya-ai/harness` 2.4.0, 314 files, 1.6 MB; the new `src/*.js` files are in it;
+  - Kriya `npx tsx scripts/harness-contract.ts` → `contract.json` +4 lines (`orchestra.coder`), sha256 `84805734…9031`, copied to `kriya-harness/contract/` with `SOURCE.md`; `node --test tests/contract.test.js` → `ℹ pass 6`;
+  - Kriya `env -u OPENROUTER_API_KEY npm run check` → `Test Files 286 passed | 5 skipped`, `Tests 3438 passed | 63 skipped`, exit 0 (8 lint warnings, all in `tests/operator/golden/harness.ts` and worktree copies, older).
+  - Browser, isolated instance (`KRIYA_HOME` in the scratchpad, `--standalone --port 3096`, dummy own-model key, no message sent): "Cascade · …" is the default and first picker entry; Settings → Models shows the Coder select and "Saved (Cascade)"; 1280 light and dark; at 360 px no control under 44 px and no page overflow.
+- **Found, not fixed:** at 360 px DSH's own Settings dialog keeps its nav full width, so the Models page is squeezed to about 100 px (Head and Worker as much as Coder; DSH's layout, not editable here).
+- **Not verified:** a real paid or local-model run of Cascade; the "Used in this session" section rendered in a live run (unit-tested, US-01); Windows itself.
+- **Next exact action:** the owner reviews the diff and decides on local commits; then one bounded Kriya-HR run on Cascade with `KRIYA_DAILY_CAP_USD` set, comparing cost with the 2026-12-03 run.
 
 ### Standalone harness, MCP servers and web search (2026-12-02, owner report with screenshot)
 

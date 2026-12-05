@@ -50,13 +50,17 @@ async function levelInfo(tier: Tier) {
  */
 export async function orchestraFor(allowed: readonly Tier[]) {
   if ((await getSetting("harness.workforce")) !== "on") return undefined
-  const [head, worker] = await Promise.all([
+  const [head, worker, coder] = await Promise.all([
     getSetting("harness.orchestraHead"),
     getSetting("harness.orchestraWorker"),
+    getSetting("harness.orchestraCoder"),
   ])
   if (!isTier(head) || !isTier(worker) || head === worker) return undefined
   if (!allowed.includes(head) || !allowed.includes(worker)) return undefined
-  return { head, worker }
+  // Cascade (ORCHESTRA.md §8): a third level only when it's a different tier the plan allows
+  const cascade =
+    isTier(coder) && coder !== head && coder !== worker && allowed.includes(coder)
+  return cascade ? { head, worker, coder } : { head, worker }
 }
 
 export const GET = harnessRoute(true, async (_request, device) => {

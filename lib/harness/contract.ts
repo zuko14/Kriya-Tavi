@@ -137,6 +137,8 @@ export const ModelsResponse = z.strictObject({
     .strictObject({
       head: z.enum(["budget", "balanced", "escalation"]),
       worker: z.enum(["budget", "balanced", "escalation"]),
+      // Cascade (ORCHESTRA.md §8): the level that builds; absent, two levels
+      coder: z.enum(["budget", "balanced", "escalation"]).optional(),
     })
     .optional(),
   // Harness 2.0 W11: this Kriya takes TurnRequest.cartridgeOutcomes; absent
@@ -590,6 +592,16 @@ export const RunProfile = z.strictObject({
     KRIYA_MAX_STEPS: Digits,
     KRIYA_TURN_MINUTES: Digits,
     KRIYA_MAX_REPEATS: Digits,
+    // toEnv's Harness 2.0 arms (only when on); a daemon before 2026-12-05 refuses them
+    KRIYA_CARTRIDGES: OnOff.optional(),
+    KRIYA_ORCHESTRA: OnOff.optional(),
+    KRIYA_GATES: OnOff.optional(),
+    KRIYA_CRITIC: OnOff.optional(),
+    KRIYA_MILESTONES: OnOff.optional(),
+    KRIYA_ESCALATE_AFTER: z
+      .string()
+      .regex(/^[0-4]$/)
+      .optional(),
   }),
 })
 // What each kind carries; validated on queueing and again by the daemon

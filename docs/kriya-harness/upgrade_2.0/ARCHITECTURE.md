@@ -191,10 +191,11 @@ existing `cap_reached` refusal already handles.
 
 | Who | Where | What |
 | --- | --- | --- |
-| Owner | `/owner/config` → Kriya Harness | `harness.workforce`, `harness.orchestraHead`, `harness.orchestraWorker`, `harness.cartridgeOverlay`, `harness.scout`, `harness.scoutEveryDays`, `harness.scoutMonthlyInr`, `harness.scoutMaxFindings` (DATA_MODEL §3) |
+| Owner | `/owner/config` → Kriya Harness | `harness.workforce`, `harness.orchestraHead`, `harness.orchestraWorker`, `harness.orchestraCoder` (Cascade, default off; ORCHESTRA §9), `harness.cartridgeOverlay`, `harness.scout`, `harness.scoutEveryDays`, `harness.scoutMonthlyInr`, `harness.scoutMaxFindings` (DATA_MODEL §3) |
 | Owner | `/owner/harness/evolve` (new) | Scout sources, findings, proposals, bench evidence, approve / reject / roll back cartridge versions, freeze |
 | Owner | Plans | Both orchestra tiers must be in the plan's `allowedTiers`, else the advert is withheld for that person |
-| Person | `kriya` flags / env | `--cartridges`, `--orchestra`, `--gates`, `--critic`, `--milestones` (all default off until measured) |
+| Person | `kriya` flags / env | `--cartridges`, `--orchestra`, `--gates`, `--critic`, `--milestones` (all default off until measured); `--tiered-tests`, `--auto-continue` (off); `--no-plan-todos`, `KRIYA_LEAN=off`, `KRIYA_CASCADE=off` |
+| Person | Settings → Models | Own head, worker and optional coder (Cascade) |
 | KRHE | `HarnessProfile` | `cartridges`, `orchestra`, `gates`, `critic`, `milestones` booleans; `escalateAfter` 0–4 |
 
 ## 7. Invariants (Harness 2.0 adds none that weaken an existing one)

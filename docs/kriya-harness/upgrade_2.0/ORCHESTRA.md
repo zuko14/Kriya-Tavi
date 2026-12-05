@@ -198,3 +198,22 @@ that would skip the checks the cartridges promise.
 | Worker stalls (same signature, no file changed) | One head-tier attempt instead of the stall, if attempts remain and the head hasn't tried (ARCHITECTURE §5) |
 | Head builder also fails twice on the same signature | Step `blocked` (existing rule); the ledger records both tiers' attempts for KRHE |
 | Network loss mid-milestone | Files and ledger persist; resume reads them (§4) |
+
+## 9. Cascade: three levels (2026-12-05)
+
+Each model does what it is best at, and the expensive one does the least:
+
+| Level | Who | Does |
+| --- | --- | --- |
+| Head (Frontier Architect) | the paid frontier model | plans, design / architect / graphics steps, spec tests, a step stuck past `KRIYA_ESCALATE_AFTER`, critic on design and last steps |
+| Coder (Flash Coder) | a cheaper paid model | every other build attempt; environment steps |
+| Worker (Local Scout) | the local model, or `budget` | scouting only: first attempt of a read-only scout step and the bounded `kriya_scout` report; never the critic or advisor |
+
+`cascadeTierFor` (client `src/orchestra.js`) decides by code from the step's role and
+attempt. The lead sees a code-built `<scout_dossier>` (≤ 6,000 characters: context pack,
+confirmed check, candidate files with outlines and importers, contracts) and keeps only
+read-only planning tools, so its turns stay short. Measured on the first lead request of
+CS-RUN-01: Orchestration 31 tools, 32,328 prompt characters; Cascade 16 tools, 17,802
+(−45 %). Kriya advertises the coder in `GET /models` `orchestra.coder` only when
+`harness.orchestraCoder` names a different tier the plan allows (default off).
+

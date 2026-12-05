@@ -441,6 +441,31 @@ describe("HU-EV-08 the loop guard in KRHE", () => {
     ).toBe(true)
   })
 
+  it("a profile with every Harness 2.0 arm on still parses as a RunProfile (the daemon refused them before 2026-12-05)", () => {
+    const arms = HarnessProfile.parse({
+      ...BASELINE,
+      cartridges: true,
+      orchestra: true,
+      gates: true,
+      critic: true,
+      milestones: true,
+      escalateAfter: 1,
+    })
+    expect(toEnv(arms)).toMatchObject({
+      KRIYA_CARTRIDGES: "on",
+      KRIYA_ESCALATE_AFTER: "1",
+    })
+    expect(RunProfile.safeParse({ id: profileId(arms), env: toEnv(arms) }).success).toBe(
+      true
+    )
+    expect(
+      RunProfile.safeParse({
+        id: profileId(arms),
+        env: { ...toEnv(arms), KRIYA_ESCALATE_AFTER: "9" },
+      }).success
+    ).toBe(false)
+  })
+
   it("reports without records keep the gate's verdict and carry no evidence", () => {
     const result = gate(runs(3, 10, 2), runs(3, 10, 10))
     expect(result.verdict).toBe("adopt")

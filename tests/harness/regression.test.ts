@@ -32,6 +32,7 @@ describe("HT-REG-01: the harness.* settings", () => {
       "harness.mcp",
       "harness.minClientVersion",
       "harness.mirror",
+      "harness.orchestraCoder",
       "harness.orchestraHead",
       "harness.orchestraWorker",
       "harness.ownModels",
@@ -84,6 +85,9 @@ describe("HT-REG-01: the harness.* settings", () => {
     expect(defs["harness.orchestraHead"].fallback).toBe("escalation")
     expect(defs["harness.orchestraWorker"].fallback).toBe("budget")
     expect(defs["harness.orchestraHead"].pattern?.test("gpt-5")).toBe(false)
+    // Cascade (2026-12-05): no third level until the owner names one
+    expect(defs["harness.orchestraCoder"].fallback).toBe("off")
+    expect(defs["harness.orchestraCoder"].pattern?.test("gpt-5")).toBe(false)
     // Harness 2.0 W7 (WD-14): the Scout calls no model until the owner sets a budget
     expect(defs["harness.scoutMonthlyInr"].fallback).toBe("0")
     expect(defs["harness.scoutEveryDays"].fallback).toBe("7")

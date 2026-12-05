@@ -739,6 +739,16 @@ export const SETTINGS = {
     pattern: /^(budget|balanced|escalation)$/,
     hint: "budget, balanced or escalation; the same as the head means no split",
   },
+  // Cascade (upgrade_2.0/ORCHESTRA.md §8, 2026-12-05): an optional third level
+  // that builds each step while the head designs and the worker scouts. Off:
+  // two levels, as before. Offered only with the orchestra, in the plan, and
+  // different from the head and the worker
+  "harness.orchestraCoder": {
+    env: "KRIYA_HARNESS_ORCHESTRA_CODER",
+    fallback: "off",
+    pattern: /^(off|budget|balanced|escalation)$/,
+    hint: "off, budget, balanced or escalation; different from the head and the worker",
+  },
   // S-1 local models (docs/kriya-harness/LOCAL_MODELS.md, owner decision
   // SI-01): a device started with `kriya --local-model` may build the
   // orchestra's worker steps on a model on its own computer or network; the
