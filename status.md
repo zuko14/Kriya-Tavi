@@ -12737,6 +12737,25 @@ The source is `docs/kriya-harness/STRATEGIC_INTENTS_SOVEREIGN_COMPUTE_AND_ONBOAR
 - **Not verified:** a real paid or local-model run of Cascade; the "Used in this session" section rendered in a live run (unit-tested, US-01); Windows itself.
 - **Next exact action:** the owner reviews the diff and decides on local commits; then one bounded Kriya-HR run on Cascade with `KRIYA_DAILY_CAP_USD` set, comparing cost with the 2026-12-03 run.
 
+### Checklist, Proof accuracy, effort levels, short picker names (2026-12-05, owner's screenshots)
+
+- **Owner request:** a task checklist in the chat like Claude Code's; Proof showed "Not checked" / "built, not checked" after finished work; effort levels (low, medium, high, extra) when picking a model, medium by default for OpenRouter, with Kriya classifying each task's effort; shorter Orchestration/Cascade names in the picker.
+- **Root causes found:**
+  - Proof: steps pass only against a check the person confirmed. A project without one (Kriya-HR) stayed "built, not checked" forever, and the plan checklist never ticked.
+  - Checklist: DSH clears its todo dock at every turn start, so the plan's checklist disappeared after the first turn.
+- **Built (kriya-harness):**
+  - switch `auto-check` (Standalone on, `src/verify.js autoCheck`): with no check of the person's, Kriya picks the project's `check` script (else typecheck, lint and test, never build) by code, keeps it marked `auto`, and the Proof page says so with the other candidates to switch to;
+  - the open plan's checklist is re-shown on each turn's first step (`agent/pre-step`); a lead without `kriya_plan` keeps a `todo_write` checklist for work of three or more steps;
+  - switch `effort` (Standalone on, `src/effort.js`): OpenRouter models, and the Orchestration/Cascade choices they lead, offer Low / Medium / High / Xhigh, sent as OpenRouter's `reasoning.effort`. With "Default", Kriya picks one per turn by code at DSH's `agent/request` seam: low for a short question, medium otherwise, high for design, security, hard debugging or a long brief, never xhigh. The person's pick (launch default or the picker's `model/selection` event) always wins;
+  - short picker names: "Cascade · deepseek-chat + qwen3-coder", "Orchestration · deepseek-chat + mimo-v2.6:9b", "Local lead · mimo-v2.6:9b + deepseek-chat".
+- **Ran:**
+  - kriya-harness `npm run build:studio && npm run build:brand && npm run check` → `ℹ tests 1415 ℹ pass 1408 ℹ fail 5 ℹ skipped 1`. Two failures were mine (`WP-PG-01`: Proof answer shape; `SA-WEB`: switch list), fixed. Three were timing tests (`edit-engine` progress window, `ST-RUN-03` 300 s timeout, `WT-GATE-3D-01` frame time) run while a local 9B model used the CPU;
+  - `node --test tests/progress.test.js tests/standalone.test.js tests/edit-engine.test.js tests/strict-run.test.js tests/workforce-three-run.test.js` alone → `ℹ tests 45 ℹ pass 45 ℹ fail 0`;
+  - `node --test tests/effort.test.js …` (EF-01..08 with own-models, workforce-launch, local-model, local-lead suites) → 53 pass, 0 fail;
+  - Browser, isolated instance (`--standalone --local-model --port 3097`, scratchpad home, fake OpenRouter key, nothing sent to OpenRouter): picker entries short; Effort menu Default/Low/Medium/High/Xhigh on the Cascade choice; none on the local model; one local-model turn completed correctly with every new hook on (7 m 17 s at 6.3 tok/s under test load); 1280 and 360 px, no overflow.
+- **Not verified:** a paid OpenRouter request carrying `reasoning.effort` (needs a go-ahead), including whether every OpenRouter model accepts `xhigh`; the auto-check and checklist on a real Kriya-HR run; the full suite re-run after the two fixes (the five files re-ran alone).
+- **Next exact action:** the owner restarts `kriya`, runs one Kriya-HR task on an OpenRouter model with "Default" effort, and checks the Proof page and checklist.
+
 ### Context tab, router accuracy, Standalone defaults (2026-12-05, owner's screenshot of Claude Code's context panel)
 
 - **Owner request:** a context panel like Claude Code's in Kriya Harness (messages, MCP tools, system tools, system prompt, skills, memory files; which skills and tools were used), production-level; skills and tools picked accurately; everything built on by default in Standalone, since Kriya's server is suspended on Render.
